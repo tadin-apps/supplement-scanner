@@ -112,6 +112,18 @@ article a { display:inline-block; margin-top:12px }
  h1 { color:white } h1 em,.eyebrow { color:#c4c4c8 } h1 .bo { color:#d1d3d5 }
  .actions label { background:#393b3e; color:#f5f6f7; box-shadow:none }
 }
+
+.factsActions {display:flex;gap:10px;padding:14px 18px;flex-wrap:wrap}
+.factsActions button {flex:1 1 125px;padding:12px 6px}
+.factsActions button:first-child {background:var(--ink);color:var(--paper)}
+.factsActions p {width:100%;margin:2px;text-align:center;font-size:14px}
+.factsActions .bo {font-size:15px}
+.review canvas {display:block;width:100%;height:auto;margin:14px auto;border-radius:14px}
+.review textarea,.review input[type=text] {width:100%;padding:12px;border-radius:12px;background:var(--bg);color:var(--ink);line-height:1.55;font-family:inherit;font-size:16px;border:1px solid var(--rule)}
+.review label {display:block;background:none;color:inherit;padding:14px 0 6px;cursor:auto}
+.review input[type=checkbox] {width:20px;height:20px;vertical-align:middle;margin-right:10px}
+.review button:disabled {opacity:.45;cursor:default}
+.readText {white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <header>
 <div class="brand">
@@ -171,10 +183,18 @@ article a { display:inline-block; margin-top:12px }
 </div>
 </div>
 </section>
+<input hidden type="file" accept="image/*" capture="environment" id="factsCamera">
+<input hidden type="file" accept="image/*" id="factsPhoto">
+<div class="menu factsActions" id="factsTools">
+<button id="takeFacts">Scan ingredients<span class="bo" lang="bo">གྲུབ་ཆ་བཤེར།</span></button>
+<button id="pickFacts">Use label photo<span class="bo" lang="bo">ཤོག་བྱང་གི་པར་འདེམས།</span></button>
+<p>Photograph the Supplement Facts panel. English text only. Review before saving.<span class="bo" lang="bo">གྲུབ་ཆའི་ཐོ་གཞུང་གི་པར་ལེན་རོགས། དབྱིན་ཡིག་ཁོ་ན་ཀློག་ཐུབ། མ་ཉར་གོང་ལ་ཞིབ་བཤེར་གནང་རོགས།</span></p>
+</div>
 <div class="menu">
 <a href="#" id="sample"><span class="tile"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H5V3h1m8 0v6h5M9 13h6m-6 4h4"/></svg></span><span data-ui>Try a sample label</span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
 <details><summary><span class="tile"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5Z M8 12l3 3 5-6"/></svg></span><span>How it works & privacy<span class="bo" lang="bo">བེད་སྤྱོད་བྱ་ཚུལ་དང་གསང་བ་སྲུང་སྐྱོང་།</span></span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
 <div class="explain">
+<p>Text recognition downloads Tesseract.js and English language data from jsDelivr. The photo is processed on this device. Only reviewed text and label details are saved.<span class="bo" lang="bo">ཡི་གེ་ཀློག་བྱེད་ཕབ་ལེན་བྱས་ནས་འཕྲུལ་ཆས་འདིར་པར་ཀློག་གི་ཡོད། ཞིབ་བཤེར་བྱས་པའི་ཡི་གེ་དང་ཤོག་བྱང་གི་གནས་ཚུལ་ཁོ་ན་ཉར་གྱི་ཡོད།</span></p>
 <p data-ui>Keep the entire barcode in the frame with the bars vertical. Hold steady for automatic search. Camera images stay on your device.</p>
 <p><span data-ui>Scanned barcodes go to NIH.</span>
 </p>
@@ -213,6 +233,15 @@ const message = select('#status');
 const list = value => Array.isArray(value) ? value.filter(item => item != null) : [];
 const missing = 'Not provided in this record';
 const translations = {
+  'Reading English label…':'དབྱིན་ཡིག་ཤོག་བྱང་ཀློག་བཞིན་ཡོད།',
+  'Review label':'ཤོག་བྱང་ཞིབ་བཤེར་གནང་།',
+  'Product name':'ཐོན་རྫས་ཀྱི་མིང་།',
+  'Label text':'ཤོག་བྱང་གི་ཡི་གེ།',
+  'Reviewed photo':'ཞིབ་བཤེར་བྱས་པའི་པར།',
+  'Check every line against the photo, especially decimals, units and % DV. Correct the text below.':'པར་དང་བསྡུར་ནས་ཕྲེང་རེ་རེར་གཟིགས་རོགས། ལྷག་པར་བཅུ་ཚག་དང་འཇལ་བྱེད། % DV བཅས་ལ་དོ་སྣང་གནང་ནས་གཤམ་གྱི་ཡི་གེ་བཅོས་རོགས།',
+  'I checked the text and extracted details against the label.':'ངས་ཡི་གེ་དང་གནས་ཚུལ་རྣམས་ཤོག་བྱང་དང་བསྡུར་ཟིན།',
+  'Only recognizable rows appear below. All reviewed text is kept.':'གཤམ་དུ་ངོས་འཛིན་ཐུབ་པའི་ཕྲེང་ཁོ་ན་སྟོན། ཞིབ་བཤེར་བྱས་པའི་ཡི་གེ་ཚང་མ་ཉར་གྱི་ཡོད།',
+  'Could not read the photo. Check your connection and try a clear, straight-on picture.':'པར་ཀློག་མ་ཐུབ། དྲ་རྒྱར་གཟིགས་ནས་པར་གསལ་པོ་ཞིག་སླར་ཡང་ལེན་རོགས།',
   'Saved automatically on this device.': 'འཕྲུལ་ཆས་འདིར་རང་འགུལ་གྱིས་ཉར་ཟིན།',
   'Already saved. No duplicate added.': 'ཉར་ཟིན་པས་བསྐྱར་དུ་བསྣན་མེད།',
   'Scan a barcode to save a matching NIH label automatically.': 'ཐིག་རྟགས་བཤེར་ན་དེ་དང་མཐུན་པའི་ NIH ཤོག་བྱང་རང་འགུལ་གྱིས་ཉར་གྱི་རེད།',
@@ -361,6 +390,8 @@ function add(parent, tag, text = '', original = false) {
 }
 
 function reset(text) {
+  cancelReading();
+  if (select('#factsTools').parentNode && select('#factsTools').parentNode !== select('#home')) select('.menu:not(.factsActions)').before(select('#factsTools'));
   select('#home').hidden = true;
   select('#back').hidden = false;
   if (window.scrollTo) window.scrollTo(0, 0);
@@ -764,10 +795,15 @@ function showLabel(label, scanNotice = '') {
   if (scanNotice) setText(message, scanNotice);
   add(page, 'b', label.brandName || 'Brand unavailable', Boolean(label.brandName));
   add(page, 'h2', label.fullName || 'Unnamed product', Boolean(label.fullName));
-  add(page, 'p', 'Barcode / ཐིག་རྟགས། ' + (label.upcSku || 'unavailable / བཀོད་མེད།') +
+  if (label.photo) add(page,'p','Reviewed photo');
+  else add(page, 'p', 'Barcode / ཐིག་རྟགས། ' + (label.upcSku || 'unavailable / བཀོད་མེད།') +
     (label.manual ? ' • Manual / རང་གིས་བཀོད།' : label.demo ? ' • Sample / དཔེ་མཚོན།' : ' • NIH #' + label.id), true);
   showDate(page, label);
   showFacts(page, label);
+  if (label.photo) {
+    add(page,'h3','Label text');
+    add(page,'p',label.photoText,true).className='readText';
+  }
   if (!label.demo && !label.manual) {
     const link = add(page, 'a', 'View full NIH label ↗');
     link.href = 'https://dsld.od.nih.gov/label/' + encodeURIComponent(label.id);
@@ -855,6 +891,7 @@ async function directoryProduct(index, code) {
 }
 
 async function fallback(code, token, unavailable = false) {
+  main.append(select('#factsTools'));
   const upc = code.replace(/^0(?=\d{12}$)/, '');
   const cached = directoryCache.get(upc);
   let hint = cached?.expires > Date.now() ? cached.hint : null;
@@ -921,7 +958,7 @@ function showDate(parent, label) {
 function showCard(label, open) {
   const card = add(main, 'article');
   add(card, 'b', label.fullName || 'Label ' + label.id, Boolean(label.fullName));
-  add(card, 'p', [label.brandName, ...list(label.netContents).map(item => item.display), label.upcSku, label.manual ? 'Manual / རང་གིས་བཀོད།' : label.demo ? 'Sample' : 'NIH #' + label.id]
+  add(card, 'p', [label.brandName, ...list(label.netContents).map(item => item.display), label.upcSku, label.photo ? 'Reviewed photo' : label.manual ? 'Manual / རང་གིས་བཀོད།' : label.demo ? 'Sample' : 'NIH #' + label.id]
     .filter(Boolean).join(' • '));
   showDate(card, label);
   add(card, 'button', 'View ingredients').onclick = open;
@@ -1133,6 +1170,172 @@ async function startCamera() {
 }
 
 
+// Load the OCR engine only when a label photograph is selected.
+let activeReader;
+function cancelReading() {
+  activeReader?.cancel();
+  activeReader = null;
+}
+
+function loadReader() {
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise((resolve,reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
+    script.onload = () => resolve();
+    script.onerror = reject;
+    document.head.append(script);
+  });
+}
+
+async function readFacts(file) {
+  const token = reset('Reading English label…');
+  let worker, timeout, cancel;
+  const stopped = new Promise((_,reject) => {
+    cancel = () => reject(Error('Reading stopped'));
+    timeout = setTimeout(cancel, 90000);
+  });
+  const job = {cancel};
+  activeReader = job;
+  const current = () => activeReader === job && requestId === token;
+  const canvas = document.createElement('canvas');
+  async function recognize() {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 2100 / Math.max(bitmap.width,bitmap.height));
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+    bitmap.close();
+    if (!current()) return;
+    await loadReader();
+    if (!current()) return;
+    worker = await window.Tesseract.createWorker('eng',1,{
+      workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',
+      corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',
+      langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+      errorHandler:cancel,
+      logger(event) {
+        if (current() && event.status === 'recognizing text') {
+          setText(message,'Reading English label…');
+          add(message,'small',' ' + Math.round(event.progress*100) + '%',true);
+        }
+      }
+    });
+    if (!current()) return worker.terminate();
+    await worker.setParameters({tessedit_pageseg_mode:'6'});
+    const result = await worker.recognize(canvas);
+    return result.data.text.trim();
+  }
+  try {
+    const text = await Promise.race([recognize(),stopped]);
+    if (!current()) return;
+    if (!text || !/[a-z]{3}/i.test(text)) throw Error('Unreadable');
+    reviewFacts(canvas,text);
+  } catch {
+    if (!current()) return;
+    setText(message,'Could not read the photo. Check your connection and try a clear, straight-on picture.');
+    main.append(select('#factsTools'));
+  } finally {
+    clearTimeout(timeout);
+    worker?.terminate();
+    if (activeReader === job) activeReader = null;
+  }
+}
+
+// Keep every line. Only split out rows with an explicit quantity and unit.
+function photoLabel(name,text) {
+  const label = {manual:true,photo:true,photoText:text,fullName:name,
+    ingredientRows:[],servingSizes:[],otherIngredients:[]};
+  let inOthers = false;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const other = line.match(/^other ingredients?\s*:?\s*(.*)/i);
+    if (other) inOthers = true;
+    if (inOthers) {
+      const detail = other ? other[1] : line;
+      if (detail) label.otherIngredients.push(detail);
+      continue;
+    }
+    const size = line.match(/^serving size\s*:?\s*(.+)/i);
+    const count = line.match(/^servings per container\s*:?\s*(.+)/i);
+    if (size) label.servingSizes.push({notes:size[1]});
+    if (count) label.servingsPerContainer = count[1];
+    if (size || count || /^(?:amount per|supplement facts|[*†])/i.test(line)) continue;
+    const row = line.match(/^([a-z].*?)\s+([<>]?)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(mcg|[µμ]g|mg|g|iu|ml)(?:\s+([<>]?)\s*([\d,.]+)\s*%)?\s*[*†‡]*$/i);
+    if (!row) continue;
+    const [,ingredient,operator,quantity,unit,dvOperator,percent] = row;
+    const dailyValueTargetGroup = percent ? [{operator:dvOperator,percent}] : [];
+    label.ingredientRows.push({name:ingredient,quantity:[{operator,quantity,unit,dailyValueTargetGroup}]});
+  }
+  return label;
+}
+
+function reviewFacts(canvas,text) {
+  setText(message,'Review label');
+  const page = add(main,'article');
+  page.className = 'review';
+  add(page,'p','Check every line against the photo, especially decimals, units and % DV. Correct the text below.');
+  page.append(canvas);
+  const title = add(page,'label','Product name');
+  title.htmlFor = 'productTitle';
+  const name = add(page,'input');
+  name.id = title.htmlFor;
+  name.type = 'text';
+  name.maxLength = 150;
+  const first = text.split('\n')[0].trim();
+  name.value = /^(supplement facts|serving|amount|nutrition facts)/i.test(first) ? '' : first.slice(0,150);
+  const caption = add(page,'label','Label text');
+  caption.htmlFor = 'reviewText';
+  const editor = add(page,'textarea');
+  editor.id = caption.htmlFor;
+  editor.rows = 10;
+  editor.value = text;
+  editor.spellcheck = false;
+  add(page,'p','Only recognizable rows appear below. All reviewed text is kept.');
+  const details = add(page,'div');
+  const check = add(page,'label');
+  const consent = add(check,'input');
+  consent.type = 'checkbox';
+  add(check,'span','I checked the text and extracted details against the label.');
+  const save = add(page,'button','Save label');
+  function refresh() {
+    consent.checked = false;
+    save.disabled = true;
+    details.replaceChildren();
+    showFacts(details,photoLabel(name.value,editor.value));
+  }
+  editor.oninput = name.oninput = refresh;
+  consent.onchange = () => { save.disabled = !consent.checked || !editor.value.trim(); };
+  save.onclick = () => {
+    if (!consent.checked || !editor.value.trim()) return;
+    const label = photoLabel(name.value.trim() || 'Supplement Facts',editor.value.trim());
+    const normalize = value => value.toLowerCase().replace(/\s+/g,' ').trim();
+    const existing = Object.values(saved).find(item => item.photo &&
+      normalize(item.fullName) === normalize(label.fullName) &&
+      normalize(item.photoText) === normalize(label.photoText));
+    if (existing) return showLabel(existing,'Already saved. No duplicate added.');
+    label.id = 'photo-' + Date.now();
+    saved[label.id] = label;
+    let notice = 'Saved on this device.';
+    try { localStorage.labelLeaf = JSON.stringify(saved); }
+    catch { notice = 'Storage unavailable. This change lasts only until you reload.'; }
+    showLabel(label,notice);
+  };
+  refresh();
+}
+
+for (const [button,input] of [['#takeFacts','#factsCamera'],['#pickFacts','#factsPhoto']]) {
+  const picker = select(input);
+  select(button).onclick = () => picker.click();
+  picker.onchange = () => {
+    const file = picker.files[0];
+    picker.value = '';
+    if (file) readFacts(file);
+  };
+}
+window.addEventListener('pagehide',cancelReading);
+
 select('#take').onclick = startCamera;
 select('#stopScan').onclick = stopCamera;
 camera.oncancel = stopCamera;
@@ -1158,6 +1361,8 @@ select('label').onkeydown = event => {
   };
 }
 select('#back').onclick = () => {
+  cancelReading();
+  select('.menu:not(.factsActions)').before(select('#factsTools'));
   requestId++;
   main.replaceChildren();
   message.replaceChildren();
@@ -1166,7 +1371,7 @@ select('#back').onclick = () => {
   select('#take').focus({preventScroll:true});
   window.scrollTo(0, 0);
 };
-select('#shelf').onclick = showSaved;
+select('#shelf').onclick = () => { stopCamera(); showSaved(); };
 select('#sample').onclick = event => {
   event.preventDefault();
   showLabel({
