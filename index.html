@@ -3,128 +3,188 @@
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>Supplement Scanner</title>
+<meta name="theme-color" content="#efeff1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scanner">
 <style>
-
-* { box-sizing:border-box}
-body { margin:auto; max-width:930px; padding:0 5% 30px; background:#f6f7ef; color:#133f34; font:16px/1.5 system-ui}
-header,section,.row { display:flex; align-items:center; justify-content:space-between; gap:10px}
-header { padding:24px 0; font:bold 23px Georgia}
-button,input,label { font:600 15px system-ui; border:0; border-radius:14px; padding:15px; cursor:pointer; background:white; color:inherit}
-input { flex:1; min-width:0; font-weight:400; cursor:text}
-button:hover,label:hover { filter:brightness(.93)}
-header button { background:#e2ebdf}
-section { background:#103f35; color:white; border-radius:28px; padding:5%; position:relative; overflow:hidden}
-h1 { font:normal clamp(36px,5vw,56px)/1.03 Georgia; margin:14px 0 22px; letter-spacing:-1.5px}
-small { font:bold 11px system-ui; letter-spacing:2px; color:#cced91}
-section button { background:#d3f794; color:#123d31}
-label { display:inline-block; background:#ffffff15; margin:5px 0}
-svg { width:40%; max-width:300px}
-h2 { font:normal 26px Georgia; margin:28px 0 12px}
-article { background:white; padding:7px; border:1px solid #dbe4d9; border-radius:19px}
-article button { background:#174d40; color:white}
-p,footer { font-size:14px; color:#536d64}
-a { color:#24604e}
-article { padding:18px; margin:10px 0; overflow-wrap:anywhere}
-.row { border-bottom:1px solid #e6ece6; padding:11px 0}
-.row span:last-child { text-align:right}
-article button { margin-top:14px}
-footer { border-top:1px solid #d5ddd2; margin-top:35px; padding:16px 0}
-#status { font-weight:600}
-#bars { fill:#193d35}
-@media(max-width:590px) { section { padding:24px 18px}
-svg { position:absolute; width:42%; right:-2%; top:12%}
-section div { z-index:1}
-section button,label { display:block; width:165px; text-align:center; padding:13px}
-small { letter-spacing:1px}
-input { padding:10px}
-}
-
-.row > div { min-width:0; flex:1 }
-.row > div + div { text-align:right }
-.row p { margin:4px 0 }
-.nested { margin-left:10px; border-left:3px solid #bedba2; padding-left:12px }
-h3 { margin-bottom:10px }
-main > button { background:#174d40; color:white }
-header { flex-wrap:wrap }
-body > header > span { flex:1; min-width:0; text-wrap:balance }
-.bo {
-  display:block; font:normal 18px/1.8 "Noto Sans Tibetan","Kailasa","Microsoft Himalaya",system-ui;
-  margin-top:3px; letter-spacing:normal; overflow-wrap:anywhere;
-}
-h1 .bo { font-size:clamp(21px,3vw,30px); margin-top:12px }
-h2 .bo, h3 .bo { font-size:21px }
-button .bo, label .bo, small .bo, .row .bo { font-size:17px; margin-top:1px }
-button, label { vertical-align:middle; padding-block:10px }
-header { padding:14px 0 }
-section > div { min-width:0; flex:1 }
-section svg { flex-shrink:0 }
-#sample { display:inline-block; margin-top:8px }
-
-@media(max-width:590px) {
-  section > div { max-width:61% }
-  section :is(button,label) { width:100%; padding:9px 3px }
-  section svg { top:50%; transform:translateY(-50%) }
-  h1 { font-size:clamp(25px,7.5vw,36px) }
-  header { font-size:20px }
-  .row { align-items:flex-start }
-
-}
-
-#camera { width:min(94vw,620px); max-height:94dvh; box-sizing:border-box; border:0; border-radius:22px; background:#103f35; color:white; padding:18px }
-#camera::backdrop { background:#071c18db }
-#camera header { padding:0 0 12px; font-size:20px }
-#camera button { color:#123d31; padding:9px 16px }
-#camera p { color:white; margin:10px 0 }
-#camera button:last-child { background:#d3f794 }
-.viewfinder { position:relative; overflow:hidden; border-radius:14px; background:#061915 }
+:root { --accent:#323338; --ink:#121213; --muted:#454749; --rule:#e8e9e9; --paper:white; --pale:#f3f3f4; --bg:#efeff1; color-scheme:light }
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:1100px; padding:0 clamp(16px,4vw,50px) 32px; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif; -webkit-font-smoothing:antialiased }
+button,label,summary,a { cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+button,label { font-family:inherit; font-size:16px; line-height:1.25; font-weight:600; border:0; background:var(--pale); color:var(--accent); padding:12px 18px; border-radius:17px; transition:transform .18s,filter .18s }
+button:hover,label:hover,summary:hover { filter:brightness(.97) }
+button:active,label:active { transform:scale(.97) }
+:focus-visible { outline:3px solid #5ba1ff; outline-offset:4px }
+a { color:var(--accent); text-underline-offset:3px }
+.bo { display:block; font:normal 18px/1.75 "Noto Sans Tibetan","Kailasa","Microsoft Himalaya",sans-serif; letter-spacing:normal; margin-top:3px; overflow-wrap:anywhere }
+button .bo,label .bo,.row .bo,.menu .bo,footer .bo { font-size:16px; margin:0 }
+header,.brand,.actions,.actions>*,.menu a,summary,.row,#back { display:flex; align-items:center; gap:12px }
+header { justify-content:space-between; padding:28px 0 }
+.brand { font-size:23px; font-weight:700; letter-spacing:-.9px; line-height:1.1 }
+.logo { width:46px; flex:none; filter:drop-shadow(0 4px 7px #515a6529) }
+.icon { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; flex:none }
+#shelf { background:var(--paper); box-shadow:0 2px 9px #3032350b; padding:8px 20px; display:flex; align-items:center; gap:9px; border-radius:32px; font-size:15px }
+#shelf .bo { line-height:1.5 }
+.hero { position:relative; isolation:isolate; overflow:hidden; border-radius:36px; padding:clamp(35px,5vw,68px) 5.5%; background:radial-gradient(ellipse at 85% 64%,#c1c2c6 0,transparent 46%),linear-gradient(115deg,#fff 5%,#f6f6f7 46%,#dadbde); box-shadow:inset 0 0 0 1px #fff9,0 14px 34px #3235390a }
+.heroCopy { width:57% }
+.eyebrow { font-size:12px; color:#3e444c; font-weight:700; letter-spacing:1.8px; display:flex; align-items:center; gap:8px }
+.eyebrow .icon { width:19px }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:clamp(44px,6.25vw,72px); line-height:1.01; letter-spacing:-.063em; font-weight:720; margin:20px 0 30px; color:#101012 }
+h1 em { font-style:normal; color:#414248 }
+h1 .bo { font-size:clamp(20px,2.3vw,27px); margin-top:14px; color:#3d3f42 }
+.art { position:absolute; z-index:-1; width:48%; right:0; top:50%; transform:translateY(-50%); pointer-events:none }
+.actions { gap:12px }
+.actions>* { flex:1; min-height:74px; justify-content:center; padding:10px; text-align:left; gap:10px; border-radius:21px }
+#take { background:linear-gradient(#3276c4,#205ca4); color:white; box-shadow:0 8px 18px #20263122,inset 0 1px #fff3 }
+.actions label { background:#ffffffde; box-shadow:0 3px 14px #3f42460d,inset 0 0 0 1px #e5e6e7; color:#383f47 }
+.menu,article,.benefits { margin-top:22px; background:var(--paper); border-radius:25px; box-shadow:0 4px 18px #2f313406; overflow-wrap:anywhere }
+.menu a,summary { color:inherit; padding:17px 24px; font-weight:600; text-decoration:none; list-style:none; gap:16px }
+summary::-webkit-details-marker { display:none }
+.menu .bo { color:var(--muted) }
+.menu .tile { width:40px; height:40px; display:grid; place-items:center; background:var(--pale); color:var(--accent); border-radius:13px; flex:none }
+.menu details { border-top:1px solid var(--rule) }
+details .tile { color:#008566!important; background:#dcf6ef!important }
+.menu .arrow { margin-left:auto; color:#939496; width:18px }
+details[open] .arrow { transform:rotate(90deg) }
+.explain { padding:0 26px 18px }
+p,footer,.explain { color:var(--muted); font-size:15px }
+p { margin:9px 0 }
+footer { font-size:13px; text-align:center; padding:24px 0 0 }
+footer .bo { display:inline; margin-left:6px }
+#back { margin:0 0 16px; padding:8px 0; background:transparent; gap:6px }
+#back .bo { margin-left:8px }
+[hidden] { display:none!important }
+#status { font-size:20px; color:var(--ink); font-weight:650; letter-spacing:-.45px }
+article,.benefits { padding:clamp(18px,4vw,34px) }
+article>b { color:var(--accent); font-size:18px }
+h2 { font-size:30px; letter-spacing:-1px; line-height:1.2; margin:5px 0 14px }
+h3 { font-size:20px; margin:24px 0 8px; letter-spacing:-.4px }
+.row { padding:15px 0; border-bottom:1px solid var(--rule); justify-content:space-between; align-items:flex-start }
+.row>div { min-width:0; flex:1 }
+.row>div+div { text-align:right }
+.row p { margin:3px 0; font-size:14px }
+.nested { padding-left:14px; border-left:3px solid #a1a7ae }
+article button { margin-top:16px }
+article a { display:inline-block; margin-top:12px }
+.benefits { background:var(--pale) }
+.benefits h3 { margin:0 }
+.benefits>div { padding:16px 0; border-top:1px solid #90939645 }
+.benefits a { font-size:14px }
+#camera { width:min(94vw,580px); max-height:94dvh; border:0; border-radius:30px; background:#161718; color:white; padding:20px }
+#camera::backdrop { background:#111214bb; backdrop-filter:blur(14px) }
+#camera header { padding:0 0 14px; font-size:21px; font-weight:600 }
+#camera button { background:#ffffff1a; color:white }
+#camera p { color:#ecedee; margin:14px 0 }
+#photoInstead { width:100% }
+.viewfinder { position:relative; overflow:hidden; border-radius:20px; background:black }
 #preview { display:block; width:100%; height:min(43vh,325px); object-fit:cover }
-.guide { position:absolute; inset:20% 6%; border:2px solid white; border-radius:12px; box-shadow:0 0 0 500px #00170f66 }
-.guide::after { content:""; position:absolute; left:2%; width:96%; height:3px; top:50%; background:#caff78; box-shadow:0 0 8px #9cff45; animation:sweep 1.6s ease-in-out infinite alternate }
+.guide { position:absolute; inset:20% 6%; border:2px solid white; border-radius:14px; box-shadow:0 0 0 500px #00170f66 }
+.guide::after { content:""; position:absolute; left:2%; width:96%; height:3px; top:50%; background:#5cfcad; box-shadow:0 0 8px #9cff45; animation:sweep 1.6s ease-in-out infinite alternate }
 @keyframes sweep { from { top:8% } to { top:92% } }
 @media(prefers-reduced-motion:reduce){ .guide::after { animation:none } }
-
-<style>
-.benefits { margin:18px 0; padding:16px; border-radius:16px; background:#e8f1de; overflow-wrap:anywhere }
-.benefits h3 { margin:0 }
-.benefits > div { border-top:1px solid #c1d3b7; padding:13px 0 }
-.benefits p { margin:7px 0; color:#284c40 }
-.benefits a { font-size:14px }
+@media(max-width:850px){
+ .actions>* { flex-direction:column; gap:5px; text-align:center }
+ .heroCopy { width:58% }
+}
+@media(max-width:680px){
+ header { padding:18px 0 }
+ .brand { font-size:19px; gap:9px; letter-spacing:-.65px }
+ .logo { width:38px }
+ #shelf { font-size:14px; padding:7px 12px; gap:5px; flex:none }
+ #shelf .icon { width:17px }
+ .hero { border-radius:29px; padding:25px 14px 15px; background:radial-gradient(ellipse at 55% 65%,#c7c8cc,transparent 54%),linear-gradient(153deg,#fff,#dfdfe2) }
+ .heroCopy { display:contents }
+ .eyebrow { display:none }
+ h1 { text-align:center; font-size:clamp(35px,10vw,48px); margin:0; letter-spacing:-.055em }
+ h1 .bo { margin:7px 0 0; font-size:19px }
+ .art { width:100%; position:static; transform:none; height:clamp(182px,29svh,272px); display:block }
+ .actions { gap:9px }
+ .actions>* { padding:10px 4px; font-size:15px; border-radius:18px }
+ .menu,article,.benefits { margin-top:15px; border-radius:22px }
+ .menu a,summary { padding:14px 16px; gap:12px; font-size:15px }
+ .explain { padding:0 16px 12px }
+ footer { padding:16px 0 0 }
+}
+@media(prefers-color-scheme:dark){
+ :root { color-scheme:dark; --bg:#0a0a0a; --paper:#1c1c1d; --ink:#f9f9fa; --rule:#363637; --accent:#e5e5e7; --pale:#303135; --muted:#c0c1c2 }
+ .hero { background:radial-gradient(ellipse at 75% 60%,#46474c,transparent 58%),linear-gradient(145deg,#1d1e20,#171819); box-shadow:inset 0 0 0 1px #ffffff10 }
+ h1 { color:white } h1 em,.eyebrow { color:#c4c4c8 } h1 .bo { color:#d1d3d5 }
+ .actions label { background:#393b3e; color:#f5f6f7; box-shadow:none }
+}
 </style>
 <header>
-<span>◒ Supplement Scanner</span>
-
-<button id=shelf>Saved (0)</button>
+<div class="brand">
+<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+<defs><linearGradient id="appGraphite" x2=".4" y2="1"><stop stop-color="#80838a"/><stop offset="1" stop-color="#222327"/></linearGradient></defs>
+<rect width="48" height="48" rx="14" fill="url(#appGraphite)"/>
+<g fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round">
+<path d="M9 18v-4q0-5 5-5h4m12 0h4q5 0 5 5v4m0 12v4q0 5-5 5h-4m-12 0h-4q-5 0-5-5v-4"/>
+<g transform="rotate(42 24 24)"><rect x="18" y="12" width="12" height="24" rx="6"/><path d="M18 24h12v6a6 6 0 0 1-12 0Z" fill="white"/></g></g></svg>
+<span>Supplement Scanner</span></div>
+<button id="shelf"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg><span id="savedCount"></span></button>
 </header>
-<section>
-<div>
-<small data-ui>BARCODE LOOKUP</small>
-<h1>Know your<br>supplements.<span class="bo" lang="bo">འཚོ་བཅུད་ཁ་གསབ་ངོ་ཤེས་བྱོས།</span></h1>
-<button data-ui id=take>⊹ Scan barcode</button> <label data-ui tabindex=0 for=file>Upload photo</label>
-<input hidden type=file id=file accept="image/*">
-
-</div>
-<svg viewBox="0 0 260 280" aria-hidden=true>
+<div id="home">
+<section class="hero">
+<div class="heroCopy">
+<div class="eyebrow"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M7 8v8m3-8v8m4-8v8m3-8v8"/></svg> BARCODE LOOKUP</div>
+<h1>Know your<br><em>supplements.</em><span class="bo" lang="bo">འཚོ་བཅུད་ཁ་གསབ་ངོ་ཤེས་བྱོས།</span></h1>
+<svg class="art" viewBox="0 0 460 408" aria-hidden="true">
 <defs>
-<linearGradient id=g>
-<stop stop-color="#b3cbb7"/>
-<stop offset=".35" stop-color="#fffef1"/>
-<stop offset="1" stop-color="#9cb6a6"/>
-</linearGradient>
+<linearGradient id="bottle"><stop stop-color="#a2a3a6"/><stop offset=".08" stop-color="#e1e2e4"/><stop offset=".28" stop-color="#fff"/><stop offset=".54" stop-color="#fdfdfd"/><stop offset=".85" stop-color="#cdced0"/><stop offset=".98" stop-color="#9fa1a5"/><stop offset="1" stop-color="#cacbcd"/></linearGradient>
+<linearGradient id="cap" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".8"/><stop offset=".24" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#43464b" stop-opacity=".18"/></linearGradient>
+<linearGradient id="band"><stop stop-color="#303136"/><stop offset=".26" stop-color="#85878d"/><stop offset=".62" stop-color="#55575d"/><stop offset="1" stop-color="#242529"/></linearGradient>
+<linearGradient id="pill" x2="0" y2="1"><stop stop-color="#565e69"/><stop offset=".24" stop-color="#afb7bc"/><stop offset=".5" stop-color="#6a7580"/><stop offset=".9" stop-color="#383e49"/><stop offset="1" stop-color="#5d6471"/></linearGradient>
+<linearGradient id="pearl" x2="0" y2="1"><stop stop-color="#d7d8d9"/><stop offset=".3" stop-color="white"/><stop offset=".67" stop-color="#f4f5f5"/><stop offset="1" stop-color="#abadaf"/></linearGradient>
+<radialGradient id="softgel" cx=".42" cy=".3" r=".74"><stop stop-color="#ffec89"/><stop offset=".63" stop-color="#ffb319"/><stop offset=".86" stop-color="#e87500"/><stop offset="1" stop-color="#ffba28"/></radialGradient>
+<pattern id="rib" width="5" height="8" patternUnits="userSpaceOnUse"><path stroke="#888b8e" opacity=".34" d="M1 0v8"/><path stroke="white" opacity=".75" d="M2 0v8"/></pattern>
+<filter id="blur" x="-80%" y="-250%" width="260%" height="600%"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="shadow" x="-50%" y="-50%" width="220%" height="220%"><feDropShadow dx="9" dy="16" stdDeviation="14" flood-color="#434950" flood-opacity=".22"/></filter>
 </defs>
-<circle cx="128" cy="140" r="117" fill="#215848"/>
-<g transform="rotate(12 130 140)">
-<rect x="64" y="44" width="132" height="211" rx="32" fill="url(#g)"/>
-<rect x="75" y="21" width="110" height="42" rx="9" fill="#c6ea89"/>
-<path d="M82 27H179V56H82Z" fill="none" stroke="#accf73" stroke-width="4" stroke-dasharray="2 5"/>
-<path fill="#fffef3" d="M64 98H196V222H64Z"/>
-<g id=bars>
+<g fill="none" stroke="#fff" stroke-opacity=".58"><circle cx="231" cy="201" r="182"/><circle cx="231" cy="201" r="153" fill="#fff" fill-opacity=".15"/></g>
+<ellipse cx="230" cy="365" rx="123" ry="10" fill="#5e6268" opacity=".24" filter="url(#blur)"/>
+<g filter="url(#shadow)">
+<g transform="rotate(12 230 204)">
+<rect x="157" y="91" width="146" height="45" rx="9" fill="url(#bottle)"/>
+<path d="M157 108Q119 120 119 154V310Q119 348 153 350Q230 358 307 350Q341 348 341 310V154Q341 120 303 108Z" fill="url(#bottle)"/>
+<rect x="154" y="95" width="152" height="18" rx="8" fill="url(#cap)"/>
+<rect x="143" y="44" width="174" height="57" rx="11" fill="url(#bottle)"/>
+<rect x="143" y="44" width="174" height="57" rx="11" fill="url(#cap)"/>
+<rect x="144" y="49" width="172" height="47" rx="8" fill="url(#rib)"/>
+<path d="M119 149Q230 159 341 149V306Q230 318 119 306Z" fill="url(#band)"/>
+<path d="M119 184Q230 194 341 184V288Q230 300 119 288Z" fill="url(#bottle)"/>
+<g transform="translate(35 0) scale(1.5 1)"><g id="bars" transform="translate(0 91)" fill="#1e1f22"/></g>
+<path d="M145 326Q190 336 258 333" fill="none" stroke="white" stroke-width="5" opacity=".55" stroke-linecap="round"/>
 </g>
-<text x="130" y="196" text-anchor="middle" font-size="11" letter-spacing="2">0 74312 02100 8</text>
+<g transform="translate(45 300) rotate(-35 56 23)"><rect width="112" height="46" rx="23" fill="url(#pearl)"/><path d="M55 0H89A23 23 0 0 1 89 46H55Q61 23 55 0" fill="url(#pill)"/><path d="M16 10Q21 7 30 7H88" stroke="white" stroke-opacity=".69" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+<g transform="translate(386 104) rotate(35)"><ellipse rx="22" ry="36" fill="url(#softgel)"/><path d="M-12 -7Q-9 -26 2 -26" stroke="white" stroke-linecap="round" stroke-width="6" fill="none" opacity=".78"/></g>
 </g>
-<path d="M37 127V101H62M201 101H226V127M226 190V216H201M62 216H37V190" fill="none" stroke="white" stroke-width="5"/>
-<path d="M18 154H243" stroke="#e0ff79" stroke-width="5"/>
+<path d="M75 193V172Q75 156 91 156H113M325 156H347Q363 156 363 172V193M363 265V286Q363 302 347 302H325M113 302H91Q75 302 75 286V265" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>
+<path d="M57 230H382" stroke="#7c8c93" stroke-width="11" filter="url(#blur)"/>
+<path d="M57 230H382" stroke="#8c9ea3" stroke-width="5" stroke-linecap="round"/>
+<path d="M57 229H382" stroke="#eef3f3" stroke-width="2"/>
 </svg>
+<div class="actions">
+<button id="take"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M7 8v8m3-8v8m4-8v8m3-8v8"/></svg><span>Scan barcode<span class="bo" lang="bo">ཐིག་རྟགས་བཤེར།</span></span></button>
+<label tabindex="0" role="button" for="file"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3ZM3 17l6-6 6 6m-2-2 4-4 4 4M16 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg><span data-ui>Upload photo</span></label>
+<input hidden type="file" id="file" accept="image/*">
+</div>
+</div>
 </section>
+<div class="menu">
+<a href="#" id="sample"><span class="tile"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H5V3h1m8 0v6h5M9 13h6m-6 4h4"/></svg></span><span data-ui>Try a sample label</span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+<details><summary><span class="tile"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5Z M8 12l3 3 5-6"/></svg></span><span>How it works & privacy<span class="bo" lang="bo">བེད་སྤྱོད་བྱ་ཚུལ་དང་གསང་བ་སྲུང་སྐྱོང་།</span></span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+<div class="explain">
+<p data-ui>Keep the entire barcode in the frame with the bars vertical. Hold steady for automatic search. Camera images stay on your device.</p>
+<p><span data-ui>Scanned barcodes go to NIH.</span>
+</p>
+<p>Unmatched codes may go to Open Food Facts and UPCitemdb.<span class="bo" lang="bo">NIH ནང་མ་རྙེད་པའི་ཨང་གྲངས་ Open Food Facts དང་ UPCitemdb ལ་གཏོང་སྲིད།</span></p>
+
+<p><span data-ui>Check the serving size and ingredients against your bottle. NIH includes older labels. Label information does not establish safety or product quality. Supplement Scanner is independent of NIH and does not provide medical advice.</span><br>
+<br>
+<a data-ui href="https://dsld.od.nih.gov/" target=_blank rel=noopener>NIH Dietary Supplement Label Database ↗</a>
+</p></div></details></div></div>
+<button hidden id="back"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Scanner <span class="bo" lang="bo">བཤེར་ཆས།</span></button>
 <dialog id="camera" aria-labelledby="cameraTitle">
   <header>
     <span id="cameraTitle">Live scan<span class="bo" lang="bo">ཐིག་རྟགས་བཤེར།</span></span>
@@ -137,19 +197,11 @@ section svg { flex-shrink:0 }
   <p id="scanHint" role="status"></p>
   <button data-ui id="photoInstead">Upload photo</button>
 </dialog>
-<p data-ui>Keep the entire barcode in the frame with the bars vertical. Hold steady for automatic search. Camera images stay on your device.</p>
-<p><span data-ui>Scanned barcodes go to NIH.</span> <a data-ui href="#" id=sample>Try a sample label</a>
-</p>
-<p>Unmatched codes may go to Open Food Facts and UPCitemdb.<span class="bo" lang="bo">NIH ནང་མ་རྙེད་པའི་ཨང་གྲངས་ Open Food Facts དང་ UPCitemdb ལ་གཏོང་སྲིད།</span></p>
-
 <p id=status role=status>
 </p>
 <main>
 </main>
-<footer><span data-ui>Check the serving size and ingredients against your bottle. NIH includes older labels. Label information does not establish safety or product quality. Supplement Scanner is independent of NIH and does not provide medical advice.</span><br>
-<br>
-<a data-ui href="https://dsld.od.nih.gov/" target=_blank rel=noopener>NIH Dietary Supplement Label Database ↗</a>
-<br>© <span id=year>
+<footer>© <span id=year>
 </span> <span data-ui>Designed by Tadin</span></footer>
 <script>
 'use strict';
@@ -309,6 +361,9 @@ function add(parent, tag, text = '', original = false) {
 }
 
 function reset(text) {
+  select('#home').hidden = true;
+  select('#back').hidden = false;
+  if (window.scrollTo) window.scrollTo(0, 0);
   main.replaceChildren();
   setText(message, text);
   return ++requestId; // Ignore responses from an earlier search or photo.
@@ -700,7 +755,7 @@ function cleanSavedLabels() {
 }
 
 function updateCount() {
-  setText(select('#shelf'), 'Saved (' + Object.keys(saved).length + ')');
+  setText(select('#savedCount'), 'Saved (' + Object.keys(saved).length + ')');
 }
 
 function showLabel(label, scanNotice = '') {
@@ -876,8 +931,9 @@ function showSaved() {
   const labels = Object.values(saved);
   reset(labels.length ? 'Saved labels' : 'Scan a barcode to save a matching NIH label automatically.');
   const realLabels = labels.filter(label => !label.demo);
-  if (realLabels.length) benefitReport(main, realLabels);
+
   for (const label of labels) showCard(label, () => showLabel(label));
+  if (realLabels.length) benefitReport(main, realLabels);
 }
 
 async function getNIH(path) {
@@ -1101,6 +1157,15 @@ select('label').onkeydown = event => {
     input.value = '';
   };
 }
+select('#back').onclick = () => {
+  requestId++;
+  main.replaceChildren();
+  message.replaceChildren();
+  select('#home').hidden = false;
+  select('#back').hidden = true;
+  select('#take').focus({preventScroll:true});
+  window.scrollTo(0, 0);
+};
 select('#shelf').onclick = showSaved;
 select('#sample').onclick = event => {
   event.preventDefault();
