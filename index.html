@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Supplement Scanner</title>
+<style>
+
+* { box-sizing:border-box}
+body { margin:auto; max-width:930px; padding:0 5% 30px; background:#f6f7ef; color:#133f34; font:16px/1.5 system-ui}
+header,section,.row { display:flex; align-items:center; justify-content:space-between; gap:10px}
+header { padding:24px 0; font:bold 23px Georgia}
+button,input,label { font:600 15px system-ui; border:0; border-radius:14px; padding:15px; cursor:pointer; background:white; color:inherit}
+input { flex:1; min-width:0; font-weight:400; cursor:text}
+button:hover,label:hover { filter:brightness(.93)}
+header button { background:#e2ebdf}
+section { background:#103f35; color:white; border-radius:28px; padding:5%; position:relative; overflow:hidden}
+h1 { font:normal clamp(36px,5vw,56px)/1.03 Georgia; margin:14px 0 22px; letter-spacing:-1.5px}
+small { font:bold 11px system-ui; letter-spacing:2px; color:#cced91}
+section button { background:#d3f794; color:#123d31}
+label { display:inline-block; background:#ffffff15; margin:5px 0}
+svg { width:40%; max-width:300px}
+h2 { font:normal 26px Georgia; margin:28px 0 12px}
+article { background:white; padding:7px; border:1px solid #dbe4d9; border-radius:19px}
+article button { background:#174d40; color:white}
+p,footer { font-size:14px; color:#536d64}
+a { color:#24604e}
+article { padding:18px; margin:10px 0; overflow-wrap:anywhere}
+.row { border-bottom:1px solid #e6ece6; padding:11px 0}
+.row span:last-child { text-align:right}
+article button { margin-top:14px}
+footer { border-top:1px solid #d5ddd2; margin-top:35px; padding:16px 0}
+#status { font-weight:600}
+#bars { fill:#193d35}
+@media(max-width:590px) { section { padding:24px 18px}
+svg { position:absolute; width:42%; right:-2%; top:12%}
+section div { z-index:1}
+section button,label { display:block; width:165px; text-align:center; padding:13px}
+small { letter-spacing:1px}
+input { padding:10px}
+}
+
+.row > div { min-width:0; flex:1 }
+.row > div + div { text-align:right }
+.row p { margin:4px 0 }
+.nested { margin-left:10px; border-left:3px solid #bedba2; padding-left:12px }
+h3 { margin-bottom:10px }
+main > button { background:#174d40; color:white }
+header { flex-wrap:wrap }
+body > header > span { flex:1; min-width:0; text-wrap:balance }
+.bo {
+  display:block; font:normal 18px/1.8 "Noto Sans Tibetan","Kailasa","Microsoft Himalaya",system-ui;
+  margin-top:3px; letter-spacing:normal; overflow-wrap:anywhere;
+}
+h1 .bo { font-size:clamp(21px,3vw,30px); margin-top:12px }
+h2 .bo, h3 .bo { font-size:21px }
+button .bo, label .bo, small .bo, .row .bo { font-size:17px; margin-top:1px }
+button, label { vertical-align:middle; padding-block:10px }
+header { padding:14px 0 }
+section > div { min-width:0; flex:1 }
+section svg { flex-shrink:0 }
+#sample { display:inline-block; margin-top:8px }
+
+@media(max-width:590px) {
+  section > div { max-width:61% }
+  section :is(button,label) { width:100%; padding:9px 3px }
+  section svg { top:50%; transform:translateY(-50%) }
+  h1 { font-size:clamp(25px,7.5vw,36px) }
+  header { font-size:20px }
+  .row { align-items:flex-start }
+
+}
+
+#camera { width:min(94vw,620px); max-height:94dvh; box-sizing:border-box; border:0; border-radius:22px; background:#103f35; color:white; padding:18px }
+#camera::backdrop { background:#071c18db }
+#camera header { padding:0 0 12px; font-size:20px }
+#camera button { color:#123d31; padding:9px 16px }
+#camera p { color:white; margin:10px 0 }
+#camera button:last-child { background:#d3f794 }
+.viewfinder { position:relative; overflow:hidden; border-radius:14px; background:#061915 }
+#preview { display:block; width:100%; height:min(43vh,325px); object-fit:cover }
+.guide { position:absolute; inset:20% 6%; border:2px solid white; border-radius:12px; box-shadow:0 0 0 500px #00170f66 }
+.guide::after { content:""; position:absolute; left:2%; width:96%; height:3px; top:50%; background:#caff78; box-shadow:0 0 8px #9cff45; animation:sweep 1.6s ease-in-out infinite alternate }
+@keyframes sweep { from { top:8% } to { top:92% } }
+@media(prefers-reduced-motion:reduce){ .guide::after { animation:none } }
+
+<style>
+.benefits { margin:18px 0; padding:16px; border-radius:16px; background:#e8f1de; overflow-wrap:anywhere }
+.benefits h3 { margin:0 }
+.benefits > div { border-top:1px solid #c1d3b7; padding:13px 0 }
+.benefits p { margin:7px 0; color:#284c40 }
+.benefits a { font-size:14px }
+</style>
+<header>
+<span>◒ Supplement Scanner</span>
+
+<button id=shelf>Saved (0)</button>
+</header>
+<section>
+<div>
+<small data-ui>BARCODE LOOKUP</small>
+<h1>Know your<br>supplements.<span class="bo" lang="bo">འཚོ་བཅུད་ཁ་གསབ་ངོ་ཤེས་བྱོས།</span></h1>
+<button data-ui id=take>⊹ Scan barcode</button> <label data-ui tabindex=0 for=file>Upload photo</label>
+<input hidden type=file id=file accept="image/*">
+
+</div>
+<svg viewBox="0 0 260 280" aria-hidden=true>
+<defs>
+<linearGradient id=g>
+<stop stop-color="#b3cbb7"/>
+<stop offset=".35" stop-color="#fffef1"/>
+<stop offset="1" stop-color="#9cb6a6"/>
+</linearGradient>
+</defs>
+<circle cx="128" cy="140" r="117" fill="#215848"/>
+<g transform="rotate(12 130 140)">
+<rect x="64" y="44" width="132" height="211" rx="32" fill="url(#g)"/>
+<rect x="75" y="21" width="110" height="42" rx="9" fill="#c6ea89"/>
+<path d="M82 27H179V56H82Z" fill="none" stroke="#accf73" stroke-width="4" stroke-dasharray="2 5"/>
+<path fill="#fffef3" d="M64 98H196V222H64Z"/>
+<g id=bars>
+</g>
+<text x="130" y="196" text-anchor="middle" font-size="11" letter-spacing="2">0 74312 02100 8</text>
+</g>
+<path d="M37 127V101H62M201 101H226V127M226 190V216H201M62 216H37V190" fill="none" stroke="white" stroke-width="5"/>
+<path d="M18 154H243" stroke="#e0ff79" stroke-width="5"/>
+</svg>
+</section>
+<dialog id="camera" aria-labelledby="cameraTitle">
+  <header>
+    <span id="cameraTitle">Live scan<span class="bo" lang="bo">ཐིག་རྟགས་བཤེར།</span></span>
+    <button id="stopScan" autofocus>Close<span class="bo" lang="bo">སྒོ་རྒྱག</span></button>
+  </header>
+  <div class="viewfinder">
+    <video muted playsinline autoplay id="preview"></video>
+    <div class="guide" aria-hidden="true"></div>
+  </div>
+  <p id="scanHint" role="status"></p>
+  <button data-ui id="photoInstead">Upload photo</button>
+</dialog>
+<p data-ui>Keep the entire barcode in the frame with the bars vertical. Hold steady for automatic search. Camera images stay on your device.</p>
+<p><span data-ui>Scanned barcodes go to NIH.</span> <a data-ui href="#" id=sample>Try a sample label</a>
+</p>
+<p>Unmatched codes may go to Open Food Facts and UPCitemdb.<span class="bo" lang="bo">NIH ནང་མ་རྙེད་པའི་ཨང་གྲངས་ Open Food Facts དང་ UPCitemdb ལ་གཏོང་སྲིད།</span></p>
+
+<p id=status role=status>
+</p>
+<main>
+</main>
+<footer><span data-ui>Check the serving size and ingredients against your bottle. NIH includes older labels. Label information does not establish safety or product quality. Supplement Scanner is independent of NIH and does not provide medical advice.</span><br>
+<br>
+<a data-ui href="https://dsld.od.nih.gov/" target=_blank rel=noopener>NIH Dietary Supplement Label Database ↗</a>
+<br>© <span id=year>
+</span> <span data-ui>Designed by Tadin</span></footer>
+<script>
+'use strict';
+
+const select = selector => document.querySelector(selector);
+const main = select('main');
+const message = select('#status');
+
+const list = value => Array.isArray(value) ? value.filter(item => item != null) : [];
+const missing = 'Not provided in this record';
+const translations = {
+  'Saved automatically on this device.': 'འཕྲུལ་ཆས་འདིར་རང་འགུལ་གྱིས་ཉར་ཟིན།',
+  'Already saved. No duplicate added.': 'ཉར་ཟིན་པས་བསྐྱར་དུ་བསྣན་མེད།',
+  'Scan a barcode to save a matching NIH label automatically.': 'ཐིག་རྟགས་བཤེར་ན་དེ་དང་མཐུན་པའི་ NIH ཤོག་བྱང་རང་འགུལ་གྱིས་ཉར་གྱི་རེད།',
+  'Scanned barcodes go to NIH.': 'བཤེར་ཟིན་པའི་ཐིག་རྟགས་ NIH ལ་གཏོང་གི་ཡོད།',
+  'Camera unavailable. Try an HTTPS page or upload a photo.': 'པར་ཆས་སྤྱོད་མ་ཐུབ། HTTPS དྲ་ངོས་ཁ་ཕྱེ་རོགས། ཡང་ན་པར་འཇུག་རོགས།',
+  'Try a brighter, straight-on photo or scan again.': 'འོད་གསལ་སར་དྲང་པོར་པར་ལེན་རོགས། ཡང་ན་བསྐྱར་དུ་བཤེར་རོགས།',
+  'Compare these details with your bottle.': 'གནས་ཚུལ་འདི་དག་ཁྱེད་ཀྱི་དམ་བི་དང་བསྡུར་རོགས།',
+  'Checking free barcode directories…':'རིན་མེད་ཐིག་རྟགས་ཐོ་གཞུང་ནང་འཚོལ་བཞིན་ཡོད།',
+
+
+  'Brand':'ཚོང་རྟགས།',
+
+
+
+
+  'Already saved. Showing your existing label.':'ཉར་ཟིན་པའི་ཤོག་བྱང་སྟོན་བཞིན་ཡོད།',
+
+  'Automatic lookup unavailable':'རང་འགུལ་གྱིས་འཚོལ་མ་ཐུབ།',
+  'NIH unavailable. Check the source below.':'NIH ལ་འབྲེལ་མ་ཐུབ། གཤམ་གྱི་ཡོང་ཁུངས་ལ་གཟིགས།',
+
+  'The newer label is already saved.': 'ཤོག་བྱང་གསར་པ་དེ་ཉར་ཟིན།',
+  'Updated the saved label for this barcode.': 'ཐིག་རྟགས་འདིའི་ཤོག་བྱང་གསར་བརྗེ་བྱས་ཟིན།',
+  'View saved label': 'ཉར་ཟིན་པའི་ཤོག་བྱང་ལ་གཟིགས།',
+  'Latest matching NIH label': 'ཐིག་རྟགས་དང་མཐུན་པའི་ NIH ཤོག་བྱང་གསར་ཤོས།',
+  'Barcode detected. Searching NIH…': 'ཐིག་རྟགས་རྙེད་སོང་། NIH ནང་འཚོལ་བཞིན་ཡོད།',
+  'Checking label details…': 'ཤོག་བྱང་གི་ཞིབ་ཕྲ་ལ་ལྟ་བཞིན་ཡོད།',
+  'Move closer, keep the full barcode visible and tilt the bottle to reduce glare.': 'ཉེ་ཙམ་བཅར་ནས་ཐིག་རྟགས་ཆ་ཚང་སྟོན་རོགས། འོད་འཚེར་བ་ཉུང་དུ་གཏོང་ཆེད་དམ་བི་ཅུང་ཟད་གསེག་རོགས།',
+  'Valid barcode. No exact on-market NIH label found.': 'ཐིག་རྟགས་འགྲིག་ཡོད། NIH ནང་ཨང་གྲངས་འདི་དང་མཐུན་པའི་ཤོག་བྱང་མ་རྙེད།',
+  'Possible product from a barcode directory': 'ཐིག་རྟགས་ཐོ་གཞུང་ལྟར་ཐོན་རྫས་འདི་ཡིན་སྲིད།',
+  'Related labels may differ in package size or ingredients. Compare with your bottle.': 'ཤོག་བྱང་འདི་དག་གི་ཐུམ་ཚད་དམ་གྲུབ་ཆ་མི་འདྲ་སྲིད། ཁྱེད་ཀྱི་དམ་བི་དང་བསྡུར་རོགས།',
+
+
+  'BARCODE LOOKUP': 'ཐིག་རྟགས་བཤེར་འཚོལ།',
+  '⊹ Scan barcode': '⊹ ཐིག་རྟགས་བཤེར།',
+  'Upload photo': 'པར་འཇུག',
+  'Keep the entire barcode in the frame with the bars vertical. Hold steady for automatic search. Camera images stay on your device.': 'ཐིག་རྟགས་ཆ་ཚང་སྒྲོམ་ནང་དུ་འཇོག་རོགས། ཐིག་རྣམས་གཞུང་དྲང་དུ་བཞག་ནས་འགུལ་སྐྱོད་མ་བྱེད། རང་འགུལ་གྱིས་འཚོལ་གྱི་རེད། པར་རྣམས་ཕྱི་ལ་གཏོང་གི་མེད།',
+  'Allow camera access to start scanning.': 'བཤེར་འགོ་འཛུགས་ཆེད་པར་ཆས་སྤྱོད་ཆོག་པའི་ཆོག་མཆན་སྤྲོད་རོགས།',
+  'Allow camera access in your browser settings, or upload a photo.': 'དྲ་བཤར་གྱི་སྒྲིག་འགོད་ནང་པར་ཆས་སྤྱོད་ཆོག་པ་བཟོ་རོགས། ཡང་ན་པར་འཇུག་རོགས།',
+
+
+
+
+
+
+  'Try a sample label': 'དཔེ་མཚོན་ཤོག་བྱང་ལ་གཟིགས།',
+  'Check the serving size and ingredients against your bottle. NIH includes older labels. Label information does not establish safety or product quality. Supplement Scanner is independent of NIH and does not provide medical advice.':
+    'ཐེངས་གཅིག་གི་ཚད་དང་གྲུབ་ཆ་རྣམས་ཁྱེད་ཀྱི་དམ་བིའི་ཤོག་བྱང་དང་བསྡུར་རོགས། NIH ནང་ཤོག་བྱང་རྙིང་པའང་ཡོད། ཤོག་བྱང་གི་གནས་ཚུལ་ཙམ་གྱིས་ཐོན་རྫས་ཀྱི་བདེ་འཇགས་དང་སྤུས་ཚད་ལ་ཁག་ཐེག་བྱེད་མི་ཐུབ། Supplement Scanner དང་ NIH གཉིས་ལ་འབྲེལ་གཏོགས་མེད་ཅིང་། Supplement Scanner གིས་གསོ་རིག་གི་བསླབ་བྱ་སྤྲོད་ཀྱི་མེད།',
+  'NIH Dietary Supplement Label Database ↗': 'NIH ཡི་འཚོ་བཅུད་ཁ་གསབ་ཤོག་བྱང་གི་གཞི་གྲངས་མཛོད། ↗',
+  'Designed by Tadin': 'ཇུས་འགོད་པ། Tadin',
+  'Saved': 'ཉར་ཟིན།',
+  'Reading barcode…': 'ཐིག་རྟགས་བཤེར་བཞིན་ཡོད།',
+
+  'Not provided in this record': 'ཐོ་འདིར་བཀོད་མེད།',
+  'Amount not provided': 'འབོར་ཚད་བཀོད་མེད།',
+  '% Daily Value not provided': 'ཉིན་རེའི་དགོས་མཁོའི་བརྒྱ་ཆ་བཀོད་མེད།',
+  'Daily Value not established': 'ཉིན་རེའི་དགོས་མཁོའི་ཚད་གཏན་འབེབས་བྱས་མེད།',
+  'Ingredient name not provided': 'གྲུབ་ཆའི་མིང་བཀོད་མེད།',
+  'Amount and % Daily Value not provided': 'འབོར་ཚད་དང་ཉིན་རེའི་དགོས་མཁོའི་བརྒྱ་ཆ་བཀོད་མེད།',
+  'This record does not list the components of this blend.': 'ཐོ་འདིར་འདྲེས་རྫས་འདིའི་གྲུབ་ཆ་བཀོད་མེད།',
+  'Serving size': 'ཐེངས་གཅིག་གི་ཚད།',
+  'Servings per container': 'ཐུམ་རེའི་ནང་གི་ཐེངས་གྲངས།',
+  'Ingredients and % Daily Value (DV)': 'གྲུབ་ཆ་དང་ཉིན་རེའི་དགོས་མཁོའི་བརྒྱ་ཆ། (% DV)',
+  'No main ingredient list provided in this record.': 'ཐོ་འདིར་གྲུབ་ཆ་གཙོ་བོའི་ཐོ་གཞུང་བཀོད་མེད།',
+  'No nested ingredients listed in this record.': 'ཐོ་འདིར་ནང་གསེས་ཀྱི་གྲུབ་ཆ་བཀོད་མེད།',
+  'Other ingredients': 'གྲུབ་ཆ་གཞན་དག',
+  'No other ingredient list provided in this record.': 'ཐོ་འདིར་གྲུབ་ཆ་གཞན་གྱི་ཐོ་གཞུང་བཀོད་མེད།',
+  'Sample only • fictional product': 'དཔེ་མཚོན་ཙམ་ཡིན། ཐོན་རྫས་དངོས་མིན།',
+  'Label details': 'ཤོག་བྱང་གི་ཞིབ་ཕྲ།',
+  'Brand unavailable': 'ཚོང་རྟགས་བཀོད་མེད།',
+  'Unnamed product': 'ཐོན་རྫས་ཀྱི་མིང་བཀོད་མེད།',
+  'View full NIH label ↗': 'NIH ཡི་ཤོག་བྱང་ཆ་ཚང་ལ་གཟིགས། ↗',
+  'Remove from saved': 'ཉར་ཐོ་ནས་འདོན།',
+  'Save label': 'ཤོག་བྱང་ཉར།',
+  'Saved on this device.': 'འཕྲུལ་ཆས་འདིར་ཉར་ཟིན།',
+  'Removed from saved.': 'ཉར་ཐོ་ནས་བཏོན་ཟིན།',
+  'Storage unavailable. This change lasts only until you reload.': 'ཉར་ཐུབ་མ་སོང་། ཤོག་ངོས་བསྐྱར་དུ་ཁ་ཕྱེས་ན་འགྱུར་བ་འདི་ཡལ་འགྲོ་གི་རེད།',
+  'View ingredients': 'གྲུབ་ཆར་གཟིགས།',
+  'Saved labels': 'ཉར་ཟིན་པའི་ཤོག་བྱང་།',
+  'No saved labels yet. Open a label to save it.': 'ད་དུང་ཤོག་བྱང་ཉར་མེད། ཉར་འདོད་པའི་ཤོག་བྱང་ཁ་ཕྱེ་རོགས།',
+  'Opening label…': 'ཤོག་བྱང་ཁ་འབྱེད་བཞིན་ཡོད།',
+  'Could not load the label. Please search again.': 'ཤོག་བྱང་ཁ་ཕྱེ་མ་ཐུབ། བསྐྱར་དུ་འཚོལ་རོགས།',
+  'Searching NIH…': 'NIH ནང་འཚོལ་བཞིན་ཡོད།',
+
+
+  'Searching…': 'འཚོལ་བཞིན་ཡོད།',
+
+  'NIH search unavailable. Check your connection or use the NIH link below.': 'NIH ནང་འཚོལ་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་གཟིགས་རོགས། ཡང་ན་གཤམ་གྱི་ NIH འབྲེལ་ཐག་སྤྱོད་རོགས།',
+  'Retry': 'བསྐྱར་དུ་ཚོད་ལྟ་བྱེད།',
+  'Sample': 'དཔེ་མཚོན།'
+};
+
+// Translate interface strings only. Keep NIH names in the original script.
+function translate(text) {
+  if (Object.hasOwn(translations, text)) return translations[text];
+  const count = text.match(/^Showing (\d+)(?: of (\d+))? results\.(.*)$/);
+  if (count) {
+    const total = count[2] ? 'བསྡོམས་ ' + count[2] + ' ལས་ ' : '';
+    return total + count[1] + ' བསྟན་ཡོད།' + (count[3] ? ' ད་དུང་གཞན་ཡང་ཡོད།' : '');
+  }
+  return text.split(' · ').map(part => {
+    if (Object.hasOwn(translations, part)) return translations[part];
+    return part.replace(/^Saved \(/, 'ཉར་ཟིན། (')
+      .replace(/^Barcode /, 'ཐིག་རྟགས། ')
+      .replace(/^Label /, 'ཤོག་བྱང་ ')
+      .replace('unavailable', 'བཀོད་མེད།')
+      .replace(' • Sample', ' • དཔེ་མཚོན།')
+      .replace(/^Form /, 'རྣམ་པ། ')
+      .replace(/^Amount not provided/, translations['Amount not provided'])
+      .replace(/^(.+) per (.+)$/, '$2 རེར་ $1');
+  }).join(' · ');
+}
+
+function setText(element, english) {
+  const text = String(english);
+  element.textContent = text;
+  const tibetan = translate(text);
+  if (tibetan === text) return;
+
+  const line = document.createElement('span');
+  line.lang = 'bo';
+  line.className = 'bo';
+  line.textContent = tibetan;
+  element.append(line);
+}
+
+for (const element of document.querySelectorAll('[data-ui]')) {
+  setText(element, element.textContent.trim());
+}
+
+
+
+let requestId = 0;
+let saved = {};
+try {
+  saved = JSON.parse(localStorage.labelLeaf || '{}') || {};
+} catch {
+  // Private browsing can disable storage. Keep a session copy.
+}
+
+function add(parent, tag, text = '', original = false) {
+  const element = document.createElement(tag);
+  if (original) element.textContent = text;
+  else if (text !== '') setText(element, text);
+  parent.append(element);
+  return element;
+}
+
+function reset(text) {
+  main.replaceChildren();
+  setText(message, text);
+  return ++requestId; // Ignore responses from an earlier search or photo.
+}
+
+// UPC-E compresses zeros in a UPC-A number. Check the expanded digits.
+function expandUPC(code) {
+  if (!/^[01]\d{7}$/.test(code)) return '';
+  const [system, a, b, c, d, e, last, check] = code;
+  let middle;
+  if (last <= '2') middle = a+b+last+'0000'+c+d+e;
+  else if (last === '3') middle = a+b+c+'00000'+d+e;
+  else if (last === '4') middle = a+b+c+d+'00000'+e;
+  else middle = a+b+c+d+e+'0000'+last;
+  return system + middle + check;
+}
+
+function checksum(code) {
+  if (!/^(?:\d{8}|\d{12}|\d{13})$/.test(code)) return false;
+  let sum = 0;
+  for (const [index, digit] of [...code].reverse().entries()) {
+    sum += Number(digit) * (index % 2 ? 3 : 1);
+  }
+  return sum % 10 === 0;
+}
+
+function validBarcode(code) {
+  return checksum(code) || checksum(expandUPC(code));
+}
+
+function barcodeTerms(code) {
+  const terms = new Set([code]);
+  const expanded = expandUPC(code);
+  if (checksum(expanded)) terms.add(expanded);
+  if (code.length === 8 && checksum(code)) terms.add(code.padStart(13, '0'));
+  if (code.length === 12) terms.add('0' + code);
+  if (code.length === 13 && code.startsWith('0')) terms.add(code.slice(1));
+  return [...terms];
+}
+
+function matchesBarcode(code, label) {
+  const printed = String(label.upcSku || '').replace(/[\s-]/g, '');
+  if (!validBarcode(printed)) return false;
+  const keys = barcodeTerms(code).map(value => value.padStart(13, '0'));
+  return barcodeTerms(printed).some(value => keys.includes(value.padStart(13, '0')));
+}
+
+// Each symbol has seven modules. Parity encodes the leading or check digit.
+const left = '0001101 0011001 0010011 0111101 0100011 0110001 0101111 0111011 0110111 0001011'.split(' ');
+const right = left.map(pattern => pattern.replace(/./g, bit => 1 - bit));
+const reverse = value => [...value].reverse().join('');
+const even = right.map(reverse);
+const eanParity = 'LLLLLL LLGLGG LLGGLG LLGGGL LGLLGG LGGLLG LGGGLL LGLGLG LGLGGL LGGLGL'.split(' ');
+const upcParity = 'GGGLLL GGLGLL GGLLGL GGLLLG GLGGLL GLLGGL GLLLGG GLGLGL GLGLLG GLLGLG'.split(' ');
+
+function decodeSymbol(bits) {
+  if (!bits.startsWith('101')) return;
+  const compressed = bits.length === 51;
+  const shortEAN = bits.length === 67;
+  const half = shortEAN ? 4 : 6;
+  const center = 3 + 7 * half;
+  if (compressed) {
+    if (!bits.endsWith('010101')) return;
+  } else if (!bits.endsWith('101') || bits.slice(center, center + 5) !== '01010') return;
+
+  let digits = '';
+  let parity = '';
+  for (let i = 3; i < center; i += 7) {
+    const symbol = bits.slice(i, i + 7);
+    const odd = left.includes(symbol);
+    const digit = (odd ? left : even).indexOf(symbol);
+    if (digit < 0 || (shortEAN && !odd)) return;
+    parity += odd ? 'L' : 'G';
+    digits += digit;
+  }
+  if (compressed) {
+    const system = parity.startsWith('G') ? '0' : '1';
+    const inverted = parity.replace(/./g, letter => letter === 'L' ? 'G' : 'L');
+    const check = upcParity.indexOf(system === '0' ? parity : inverted);
+    const code = system + digits + check;
+    if (check >= 0 && checksum(expandUPC(code))) return code;
+    return;
+  }
+  for (let i = center + 5; i < bits.length - 3; i += 7) {
+    const digit = right.indexOf(bits.slice(i, i + 7));
+    if (digit < 0) return;
+    digits += digit;
+  }
+  if (!shortEAN) digits = eanParity.indexOf(parity) + digits;
+  if (checksum(digits)) return digits.replace(/^0(?=\d{12}$)/, '');
+}
+
+// Try each format on a horizontal line, in either direction.
+function readLine(pixels) {
+  const edges = [];
+  let dark = false;
+  for (let i = 0; i < pixels.length; i++) {
+    if (pixels[i] !== dark) {
+      edges.push(i);
+      dark = pixels[i];
+    }
+  }
+  if (dark) edges.push(pixels.length);
+  for (let start = 0; start < edges.length; start += 2) {
+    for (const [runs, modules] of [[59,95], [43,67], [33,51]]) {
+      const end = start + runs;
+      if (end >= edges.length) continue;
+      const width = (edges[end] - edges[start]) / modules;
+      if (width < 1 || Math.abs(edges[start+1] - edges[start] - width) > width * 0.8) continue;
+      if (start && edges[start] - edges[start-1] < width * 3) continue;
+      if (edges[end+1] - edges[end] < width * 3) continue;
+      let bits = '';
+      for (let i = start; i < end; i++) {
+        const count = Math.round((edges[i+1] - edges[i]) / width);
+        if (count < 1 || count > 4) break;
+        bits += (i % 2 ? '0' : '1').repeat(count);
+      }
+      if (bits.length !== modules) continue;
+      const code = decodeSymbol(bits) || decodeSymbol(reverse(bits));
+      if (code) return code;
+    }
+  }
+}
+
+// Reuse the detector and scan the center first while the camera is running.
+let detector;
+async function readPhoto(canvas, lines = 100) {
+  const live = lines < 100;
+  if (live) {
+    const quick = readStripes(canvas, 3);
+    if (quick) return quick;
+  }
+  if (typeof BarcodeDetector !== 'undefined') try {
+    detector ??= new BarcodeDetector();
+    const results = await detector.detect(canvas);
+    const match = results.find(item => ['upc_a','upc_e','ean_8','ean_13'].includes(item.format)
+      && validBarcode(item.rawValue));
+    if (match) return match.rawValue;
+  } catch {
+    // Browser has no native detector. Use the built-in reader below.
+  }
+  return readStripes(canvas, lines);
+}
+
+function readStripes(canvas, lines) {
+  const context = canvas.getContext('2d');
+  const {width, height} = canvas;
+  const gray = new Uint8Array(width);
+  const dark = new Array(width);
+  for (let i = 0; i < lines; i++) {
+    const y = Math.floor(height * (0.5 + (i % 2 ? i : -i) / (2 * lines + 2)));
+    const data = context.getImageData(0, y, width, 1).data;
+    let low = 255, high = 0;
+    for (let x = 0; x < width; x++) {
+      const value = gray[x] = data[4*x + 1];
+      if (value < low) low = value;
+      if (value > high) high = value;
+    }
+    if (high === low) continue;
+    for (const fraction of [0.5, 0.35, 0.65]) {
+      const threshold = low + (high - low) * fraction;
+      for (let x = 0; x < width; x++) dark[x] = gray[x] < threshold;
+      const code = readLine(dark);
+      if (code) return code;
+    }
+  }
+}
+
+async function scan(file) {
+  const id = reset('Reading barcode…');
+  try {
+    const image = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 2000 / Math.max(image.width, image.height));
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    canvas.getContext('2d', {willReadFrequently:true}).drawImage(image, 0, 0, canvas.width, canvas.height);
+    image.close();
+    const code = await readPhoto(canvas);
+    if (id !== requestId) return;
+    if (code) {
+      return lookupScan(code);
+    }
+  } catch {
+    // Give the same recovery options for unreadable or unsupported images.
+  }
+  if (id === requestId) setText(message, 'Try a brighter, straight-on photo or scan again.');
+}
+
+function servingText(size) {
+  const amounts = [...new Set([size.minQuantity, size.maxQuantity].filter(n => n != null))];
+  const measure = amounts.length ? [amounts.join('–'), size.unit].filter(Boolean).join(' ') : '';
+  return [measure, size.notes].filter(Boolean).join(' · ') || missing;
+}
+
+function formatValue(operator, value, unit) {
+  const prefix = operator && operator !== '=' ? operator : '';
+  return prefix + value + unit;
+}
+
+function showAmount(parent, amount) {
+  const serving = [amount.servingSizeQuantity, amount.servingSizeUnit].filter(v => v != null).join(' ');
+  // NIH uses 0 with the unit NP for undisclosed blend amounts.
+  const text = amount.quantity == null || amount.unit === 'NP'
+    ? 'Amount not provided'
+    : formatValue(amount.operator, amount.quantity, amount.unit ? ' ' + amount.unit : '');
+  const value = add(parent, 'strong', text);
+  if (serving) add(value, 'span', ' per ' + serving + ' རེར།', true);
+  const groups = list(amount.dailyValueTargetGroup);
+  if (!groups.length) add(parent, 'p', '% Daily Value not provided');
+  for (const group of groups) {
+    const value = group.percent == null
+      ? group.footnote || '% Daily Value not provided'
+      : formatValue(group.operator, group.percent, '% DV');
+    const note = group.percent != null ? group.footnote : '';
+    add(parent, 'p', [value, group.name, note].filter(Boolean).join(' · '));
+  }
+}
+
+function ingredientName(row) {
+  if (typeof row === 'string') return row;
+  return row.name || row.description || row.notes || 'Ingredient name not provided';
+}
+
+function showIngredient(parent, row, other = false) {
+  const line = add(parent, 'div');
+  line.className = 'row';
+  const title = add(line, 'div');
+  add(title, 'b', ingredientName(row), !!(row.name || row.description || row.notes || typeof row === 'string'));
+  for (const form of list(row.forms)) {
+    add(title, 'p', [form.prefix || 'Form / རྣམ་པ།', ingredientName(form)].join(' '), true);
+  }
+  if (!other) {
+    const values = add(line, 'div');
+    const amounts = list(row.quantity);
+    if (!amounts.length) add(values, 'p', 'Amount and % Daily Value not provided');
+    for (const amount of amounts) showAmount(values, amount);
+  }
+
+  const children = list(row.nestedRows);
+  if (children.length) {
+    const group = add(parent, 'div');
+    group.className = 'nested';
+    for (const child of children) showIngredient(group, child, other);
+  } else if (/blend/i.test([row.category, row.name, row.ingredientGroup].join(' '))) {
+    add(parent, 'p', 'This record does not list the components of this blend.');
+  }
+}
+
+function showFacts(parent, label) {
+  const sizes = list(label.servingSizes).map(servingText);
+  add(parent, 'h3', 'Serving size');
+  add(parent, 'strong', sizes.join(' / ') || missing);
+  if (label.servingsPerContainer) {
+    const servings = add(parent, 'p', 'Servings per container');
+    add(servings, 'strong', label.servingsPerContainer, true);
+  }
+  add(parent, 'h3', 'Ingredients and % Daily Value (DV)');
+  const rows = list(label.ingredientRows);
+  if (!rows.length) add(parent, 'p', 'No main ingredient list provided in this record.');
+  for (const row of rows) showIngredient(parent, row);
+  if (!rows.some(row => list(row.nestedRows).length)) {
+    add(parent, 'p', 'No nested ingredients listed in this record.');
+  }
+  add(parent, 'h3', 'Other ingredients');
+  const other = label.otheringredients ?? label.otherIngredients;
+  const items = list(other?.ingredients ?? other);
+  const text = typeof other === 'string' ? other : other?.text;
+  for (const item of items) showIngredient(parent, item, true);
+  if (text?.trim()) add(parent, 'p', text, true);
+  else if (!items.length) add(parent, 'p', 'No other ingredient list provided in this record.');
+}
+
+// Each rule describes a nutrient role or an evidence-based finding, never a dose recommendation.
+const benefitGuide = [
+  ['Vitamin C', 'VitaminC', /^(vitamin c|ascorbic acid|sodium ascorbate|calcium ascorbate)\b/,
+    'Helps make collagen for wound healing and improves iron absorption from plant foods.',
+    'རྨ་ཁ་གསོ་བར་མཁོ་བའི་ཀོ་ལ་ཇེན་བཟོ་རོགས་བྱེད་ཅིང་། རྩི་ཤིང་གི་ཟས་ནས་ལྕགས་རྒྱུ་འཇིབ་ལེན་བྱེད་པར་ཕན།'],
+  ['Plant sterols / stanols', 'cholesterol', /\b(?:plant sterols?|plant stanols?|phytosterols?|phytostanols?)\b/,
+    'Studies found that plant sterols or stanols taken with meals can lower cholesterol. The effect for this product and serving is unknown.',
+    'ཞིབ་འཇུག་ལྟར་ན་རྩི་ཤིང་གི་སི་ཊེ་རོལ་ལམ་སི་ཊ་ནོལ་ཟས་དང་མཉམ་དུ་བསྟེན་ན་མཁྲིས་ཚིལ་ཆག་སྲིད། ཐོན་རྫས་འདིའི་ཐེངས་གཅིག་གི་ཚད་ལ་ཕན་ནུས་ཇི་ཙམ་ཡོད་མིན་ངེས་མེད།'],
+  ['Calcium', 'Calcium', /^calcium(?:$| carbonate\b| citrate\b| phosphate\b)/,
+    'Helps maintain bones and allows muscles to contract.', 'རུས་པ་སྲ་བརྟན་དང་ཤ་གནད་འཁུམ་པར་མཁོ།'],
+  ['Vitamin D', 'VitaminD', /^(vitamin d[23]?|cholecalciferol|ergocalciferol)\b/,
+    'Helps the body absorb calcium for bone health.', 'རུས་པར་མཁོ་བའི་ཀལ་སི་ཡམ་འཇིབ་ལེན་བྱེད་པར་ཕན།'],
+  ['Magnesium', 'Magnesium', /^magnesium(?:$| citrate\b| glycinate\b| oxide\b| malate\b| bisglycinate\b| chloride\b)/,
+    'Helps muscles and nerves function normally.', 'ཤ་གནད་དང་དབང་རྩའི་བྱེད་ལས་རྒྱུན་ལྡན་ཡོང་བར་ཕན།'],
+  ['Zinc', 'Zinc', /^zinc\b/,
+    'Helps the immune system fight infections.', 'ལུས་ཀྱི་ནད་འགོག་མ་ལག་གིས་འགོས་ནད་འགོག་པར་ཕན།'],
+  ['Iron', 'Iron', /^(iron|ferrous sulfate|ferrous fumarate|ferrous bisglycinate)\b/,
+    'Needed to make hemoglobin, which carries oxygen in the blood.', 'ཁྲག་ནང་གསོ་རླུང་འཁུར་བའི་ཧེ་མོ་གྷོ་ལོ་བིན་བཟོ་བར་མཁོ།'],
+  ['Vitamin B12', 'VitaminB12', /^(vitamin b ?12|methylcobalamin|cyanocobalamin)\b/,
+    'Helps keep nerve and blood cells healthy.', 'དབང་རྩ་དང་ཁྲག་གི་ཕྲ་ཕུང་བདེ་ཐང་ཡོང་བར་ཕན།'],
+  ['Vitamin B6', 'VitaminB6', /^(vitamin b ?6|pyridoxine)\b/,
+    'Helps enzymes process nutrients from food.', 'ཟས་ཀྱི་འཚོ་བཅུད་བེད་སྤྱོད་བྱེད་པར་སྨིན་རྫས་ལ་རོགས་བྱེད།'],
+  ['Folate', 'Folate', /^(folic acid|folate|vitamin b ?9)\b/,
+    'Needed for DNA production and cell division.', 'DNA བཟོ་བ་དང་ཕྲ་ཕུང་ཁ་བགོ་བྱེད་པར་མཁོ།'],
+  ['Niacin', 'Niacin', /^(niacin|niacinamide|vitamin b ?3|nicotinamide)\b/,
+    'Helps cells turn food into energy.', 'ཕྲ་ཕུང་གིས་ཟས་ནས་ནུས་ཤུགས་ཐོབ་པར་ཕན།']
+];
+
+function benefitText(parent, tag, english, tibetan) {
+  const block = add(parent, tag, english, true);
+  const line = add(block, 'span', tibetan, true);
+  line.className = 'bo';
+  line.lang = 'bo';
+  return block;
+}
+
+function benefitReport(parent, labels) {
+  const report = add(parent, 'div');
+  report.className = 'benefits';
+  benefitText(report, 'h3', 'Potential benefits', 'ཕན་ཐོགས་ཡོང་སྲིད་པ།');
+  benefitText(report, 'p', 'These are ingredient roles. A saved label cannot tell whether you need a supplement or will benefit from it.',
+    'འདི་དག་གྲུབ་ཆའི་བྱེད་ལས་ཡིན། ཤོག་བྱང་ཙམ་ལས་ཁྱེད་ལ་འཚོ་བཅུད་ཁ་གསབ་དགོས་མིན་དང་ཕན་མིན་ཤེས་མི་ཐུབ།');
+  const matches = new Map();
+  const unknown = new Set();
+  function visit(row, label) {
+    const children = list(row.nestedRows);
+    const names = [row.ingredientGroup, row.name, typeof row === 'string' ? row : null]
+      .filter(Boolean).map(name => name.toLowerCase().split('(')[0].replace(/[-‑]/g, ' ').trim());
+    const rule = benefitGuide.find(entry => names.some(name => entry[2].test(name)));
+    if (rule) {
+      if (!matches.has(rule)) matches.set(rule, new Set());
+      matches.get(rule).add(label);
+    } else if (!children.length) unknown.add(ingredientName(row));
+    children.forEach(child => visit(child, label));
+  }
+  for (const label of labels) {
+    const rows = list(label.ingredientRows);
+    if (!rows.length) unknown.add((label.fullName || label.id) + ' — no ingredient list');
+    rows.forEach(row => visit(row, label));
+  }
+  for (const [[name, source, pattern, english, tibetan], products] of matches) {
+    const item = add(report, 'div');
+    add(item, 'b', name, true);
+    if (products.size > 1) benefitText(item, 'p', 'Shared ingredient. Check the serving amounts before combining products.',
+      'ཐོན་རྫས་མང་པོར་གྲུབ་ཆ་འདི་ཡོད། མཉམ་དུ་མ་བསྟེན་གོང་ཚད་ལ་གཟིགས་རོགས།');
+    if (labels.length > 1) add(item, 'p', [...products].map(p => p.fullName + ' (#' + p.id + ')').join(' · '), true);
+    benefitText(item, 'p', english, tibetan);
+    const link = add(item, 'a', 'NIH ↗', true);
+    link.href = source === 'cholesterol'
+      ? 'https://www.nccih.nih.gov/health/tips/high-cholesterol-and-dietary-supplements'
+      : 'https://ods.od.nih.gov/factsheets/' + source + '-Consumer/';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+  if (unknown.size) {
+    benefitText(report, 'p', 'No summary available for these ingredients', 'གྲུབ་ཆ་འདི་དག་གི་ཕན་ནུས་སྐོར་གྱི་བསྡུས་དོན་མེད།');
+    add(report, 'p', [...unknown].join(' · '), true);
+  }
+}
+
+// Deduplicate package identifiers only. Shared nutrients are not duplicates.
+function packageKey(label) {
+  const id = 'label:' + label.id;
+  const code = String(label.upcSku || '').replace(/[\s-]/g, '');
+  if (label.demo || !validBarcode(code) || /^0+$/.test(code)) return id;
+  // An ambiguous eight-digit code must not collapse two different packages.
+  if (code.length === 8 && checksum(code) && checksum(expandUPC(code))) return 'short:' + code;
+  const full = checksum(code) ? code : expandUPC(code);
+  return 'barcode:' + full.padStart(13, '0');
+}
+
+function uniqueLabels(labels) {
+  const byPackage = new Map();
+  for (const label of labels) {
+    const key = packageKey(label);
+    const prior = byPackage.get(key);
+    if (!prior || (label.entryDate || '') > (prior.entryDate || '') ||
+        ((label.entryDate || '') === (prior.entryDate || '') && Number(label.id) > Number(prior.id))) {
+      byPackage.set(key, label);
+    }
+  }
+  return Object.fromEntries([...byPackage.values()].map(label => [label.id, label]));
+}
+
+function cleanSavedLabels() {
+  const labels = Object.values(saved);
+  if (!labels.every(label => label && label.id != null)) return;
+  const cleaned = uniqueLabels(labels);
+  if (Object.keys(cleaned).length === labels.length) return;
+  saved = cleaned;
+  try {
+    localStorage.labelLeaf = JSON.stringify(saved);
+  } catch {
+    setText(message, 'Storage unavailable. This change lasts only until you reload.');
+  }
+}
+
+function updateCount() {
+  setText(select('#shelf'), 'Saved (' + Object.keys(saved).length + ')');
+}
+
+function showLabel(label, scanNotice = '') {
+  reset(label.demo ? 'Sample only • fictional product' : 'Label details');
+  const page = add(main, 'article');
+  if (scanNotice) setText(message, scanNotice);
+  add(page, 'b', label.brandName || 'Brand unavailable', Boolean(label.brandName));
+  add(page, 'h2', label.fullName || 'Unnamed product', Boolean(label.fullName));
+  add(page, 'p', 'Barcode / ཐིག་རྟགས། ' + (label.upcSku || 'unavailable / བཀོད་མེད།') +
+    (label.manual ? ' • Manual / རང་གིས་བཀོད།' : label.demo ? ' • Sample / དཔེ་མཚོན།' : ' • NIH #' + label.id), true);
+  showDate(page, label);
+  showFacts(page, label);
+  if (!label.demo && !label.manual) {
+    const link = add(page, 'a', 'View full NIH label ↗');
+    link.href = 'https://dsld.od.nih.gov/label/' + encodeURIComponent(label.id);
+    link.target = '_blank';
+    link.rel = 'noopener';
+    add(page, 'br');
+  }
+
+  const button = add(page, 'button');
+  const notice = add(page, 'p');
+  notice.setAttribute('role', 'status');
+  const summary = add(page, 'div');
+  function refresh() {
+    summary.replaceChildren();
+    if (saved[label.id]) benefitReport(summary, [label]);
+    setText(button, saved[label.id] ? 'Remove from saved' : 'Save label');
+    updateCount();
+  }
+  button.onclick = () => {
+    if (scanNotice) setText(message, 'Label details');
+    const oldCount = Object.keys(saved).length;
+    if (saved[label.id]) delete saved[label.id];
+    else {
+      saved = uniqueLabels([...Object.values(saved), label]);
+      if (!saved[label.id]) {
+        const existing = Object.values(saved).find(item => packageKey(item) === packageKey(label));
+        setText(notice, 'The newer label is already saved.');
+        add(notice, 'button', 'View saved label').onclick = () => showLabel(existing);
+        return;
+      }
+    }
+    refresh();
+    if (saved[label.id]) button.scrollIntoView({block:'start'});
+    try {
+      localStorage.labelLeaf = JSON.stringify(saved);
+      const replaced = Object.keys(saved).length === oldCount;
+      setText(notice, replaced ? 'Updated the saved label for this barcode.' :
+        saved[label.id] ? 'Saved on this device.' : 'Removed from saved.');
+    } catch {
+      setText(notice, 'Storage unavailable. This change lasts only until you reload.');
+    }
+  };
+  refresh();
+}
+
+// Free directory lookups supply identity, never a substitute NIH facts panel.
+const directoryCache = new Map();
+const directoryNames = ['Open Food Facts', 'UPCitemdb'];
+const directorySites = [
+  'https://world.openfoodfacts.org/product/',
+  'https://www.upcitemdb.com/upc/'
+];
+
+function directoryLink(parent, index, code) {
+  const link = add(parent, 'a', directoryNames[index] + ' ↗', true);
+  link.href = directorySites[index] + encodeURIComponent(code);
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  if (!index) add(parent, 'span', ' · ODbL · ', true);
+}
+
+async function directoryProduct(index, code) {
+  const lookup = code.length === 8 && !checksum(code) ? expandUPC(code) : code;
+  const url = index === 0
+    ? 'https://world.openfoodfacts.org/api/v2/product/' + lookup + '.json?fields=code,product_name,brands,quantity,ingredients_text'
+    : 'https://api.upcitemdb.com/prod/trial/lookup?upc=' + lookup;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch(url, {credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+    if (response.status === 404 && index === 0) return null;
+    if (!response.ok) throw Error('Directory unavailable');
+    const result = await response.json();
+    const same = value => value && matchesBarcode(code, {upcSku:String(value)});
+    if (index === 0) {
+      const p = result.product;
+      if (!p?.product_name || !same(p.code || result.code)) return null;
+      return {index, name:p.product_name, brand:p.brands, size:p.quantity, ingredients:p.ingredients_text};
+    }
+    const item = list(result.items).find(p => p.title && (same(p.upc) || same(p.ean)));
+    return item ? {index, name:item.title, brand:item.brand, size:item.size} : null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fallback(code, token, unavailable = false) {
+  const upc = code.replace(/^0(?=\d{12}$)/, '');
+  const cached = directoryCache.get(upc);
+  let hint = cached?.expires > Date.now() ? cached.hint : null;
+  const failed = [];
+  for (let index = 0; !hint && index < 2; index++) {
+    if (token !== requestId) return;
+    setText(message, 'Checking free barcode directories…');
+    try { hint = await directoryProduct(index, upc); }
+    catch { failed.push(directoryNames[index]); }
+  }
+  if (token !== requestId) return;
+  if (hint) {
+    if (directoryCache.size >= 12) directoryCache.delete(directoryCache.keys().next().value);
+    directoryCache.set(upc, {hint,expires:Date.now()+300000});
+    setText(message, 'Possible product from a barcode directory');
+    const card = add(main, 'article');
+    add(card, 'h3', hint.name, true);
+    add(card, 'p', [hint.brand,hint.size,upc].filter(Boolean).join(' · '), true);
+    directoryLink(card, hint.index, upc);
+    if (hint.ingredients) add(card, 'p', hint.ingredients, true);
+    add(card, 'p', 'Compare these details with your bottle.');
+  } else {
+    showBarcodeHelp(code);
+    if (upc === '031604030490') hint = {name:'CholestOff Plus',brand:'Nature Made'};
+  }
+  if (unavailable) setText(message, 'NIH unavailable. Check the source below.');
+  if (hint?.index != null && !failed.length && !unavailable) return;
+  const options = add(main, 'article');
+  if (failed.length) {
+    add(options, 'p', 'Automatic lookup unavailable');
+    add(options, 'b', failed.join(', '), true);
+    add(options, 'br');
+  }
+  if (!hint || hint.index == null) {
+    directoryLink(options, 0, upc);
+    directoryLink(options, 1, upc);
+    add(options, 'br');
+  }
+
+  if (unavailable) add(options, 'button', 'Retry').onclick = () => lookupScan(code);
+}
+
+// Directory hints are never used as NIH ingredient records.
+function showBarcodeHelp(code) {
+  setText(message, 'Valid barcode. No exact on-market NIH label found.');
+  const card = add(main, 'article');
+  const upc = code.replace(/^0(?=\d{12}$)/, '');
+  add(card, 'b', code, true);
+  if (upc === '031604030490') {
+    add(card, 'p', 'Possible product from a barcode directory');
+    add(card, 'h3', 'Nature Made CholestOff Plus • 210 softgels', true);
+    const source = add(card, 'a', 'Barcode Index ↗', true);
+    source.href = 'https://barcodeindex.com/upc/' + upc;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    add(card, 'p', 'Related labels may differ in package size or ingredients. Compare with your bottle.');
+  }
+}
+
+function showDate(parent, label) {
+  if (label.entryDate) add(parent, 'p', 'NIH entry date / ཐོ་འགོད་ཚེས་གྲངས། ' + label.entryDate, true);
+}
+
+function showCard(label, open) {
+  const card = add(main, 'article');
+  add(card, 'b', label.fullName || 'Label ' + label.id, Boolean(label.fullName));
+  add(card, 'p', [label.brandName, ...list(label.netContents).map(item => item.display), label.upcSku, label.manual ? 'Manual / རང་གིས་བཀོད།' : label.demo ? 'Sample' : 'NIH #' + label.id]
+    .filter(Boolean).join(' • '));
+  showDate(card, label);
+  add(card, 'button', 'View ingredients').onclick = open;
+}
+
+function showSaved() {
+  const labels = Object.values(saved);
+  reset(labels.length ? 'Saved labels' : 'Scan a barcode to save a matching NIH label automatically.');
+  const realLabels = labels.filter(label => !label.demo);
+  if (realLabels.length) benefitReport(main, realLabels);
+  for (const label of labels) showCard(label, () => showLabel(label));
+}
+
+async function getNIH(path) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch('https://api.ods.od.nih.gov/dsld/v9/' + path, {
+      signal: controller.signal, credentials: 'omit'
+    });
+    if (!response.ok) throw Error('NIH error ' + response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getLabel(id) {
+  const label = await getNIH('label/' + encodeURIComponent(id));
+  if (String(label.id) !== String(id)) throw Error('Unexpected label');
+  return label;
+}
+
+async function fetchPage(term, offset) {
+  const params = new URLSearchParams({q:term, status:2, size:20, from:offset});
+  const result = await getNIH('search-filter?' + params);
+  const hits = result.hits.hits || result.hits;
+  const rows = hits.map(hit => {
+    const data = typeof hit._source === 'string' ? JSON.parse(hit._source) : hit._source || hit;
+    return {...data, id:data.id ?? hit._id};
+  });
+  const total = result.stats?.count ?? result.total?.value ?? result.total;
+  return {rows, total:total == null ? null : Number(total)};
+}
+
+// Barcode lookups show one verified, on-market label.
+const recentScans = new Map();
+
+function showLatest(label) {
+  // Only verified NIH matches reach this point, including repeat scans.
+  const previous = Object.values(saved).find(item => packageKey(item) === packageKey(label));
+  const next = uniqueLabels([...Object.values(saved), label]);
+  if (!next[label.id]) return showLabel(previous, 'The newer label is already saved.');
+  let notice = 'Saved automatically on this device.';
+  if (previous) notice = String(previous.id) === String(label.id)
+    ? 'Already saved. No duplicate added.' : 'Updated the saved label for this barcode.';
+  saved = next;
+  try {
+    localStorage.labelLeaf = JSON.stringify(saved);
+  } catch {
+    notice = 'Storage unavailable. This change lasts only until you reload.';
+  }
+  showLabel(saved[label.id], notice);
+}
+
+async function searchBarcode(code, token) {
+  const cached = recentScans.get(code);
+  if (cached && cached.expires > Date.now()) return showLatest(cached.label);
+
+  try {
+    // Compare every package-code spelling before choosing the most recent entry.
+    const candidates = new Map();
+    await Promise.all(barcodeTerms(code).map(async term => {
+      let offset = 0;
+      while (token === requestId) {
+        const page = await fetchPage(term, offset);
+        if (token !== requestId) return;
+        for (const row of page.rows) {
+          if (row.id && Number(row.offMarket) !== 1) candidates.set(String(row.id), row);
+        }
+        offset += page.rows.length;
+        if (!page.rows.length || (page.total == null ? page.rows.length < 20 : offset >= page.total)) break;
+      }
+    }));
+    if (token !== requestId) return;
+    setText(message, 'Checking label details…');
+    const ordered = [...candidates.values()].sort((a,b) =>
+      (b.entryDate || '').localeCompare(a.entryDate || '') || Number(b.id) - Number(a.id));
+    for (const row of ordered) {
+      const record = await getLabel(row.id);
+      if (token !== requestId) return;
+      if (Number(record.offMarket) === 1 || !matchesBarcode(code, record)) continue;
+      const label = {...record, entryDate:record.entryDate || row.entryDate};
+      if (recentScans.size >= 12) recentScans.delete(recentScans.keys().next().value);
+      recentScans.set(code, {label, expires:Date.now() + 300000});
+      return showLatest(label);
+    }
+    return fallback(code, token);
+  } catch {
+    if (token !== requestId) return;
+    return fallback(code, token, true);
+  }
+}
+
+// Both camera and photo scans pass the decoded digits directly to lookup.
+function lookupScan(code) {
+  const token = reset('Barcode detected. Searching NIH…');
+  message.scrollIntoView({block:'center'});
+  return searchBarcode(code, token);
+}
+
+const camera = select('#camera');
+const preview = select('#preview');
+const scanHint = select('#scanHint');
+const cameraError = 'Camera unavailable. Try an HTTPS page or upload a photo.';
+let activeScan = null;
+
+function stopCamera() {
+  const session = activeScan;
+  activeScan = null;
+  if (session) {
+    clearTimeout(session.timer);
+    session.stream?.getTracks().forEach(track => track.stop());
+  }
+  preview.srcObject = null;
+  if (camera.open) camera.close();
+}
+
+// Crop the visible frame, accounting for the video element's object-fit: cover.
+async function scanFrame(session) {
+  if (activeScan !== session) return;
+  const {videoWidth, videoHeight, clientWidth, clientHeight} = preview;
+  if (preview.readyState >= 2 && clientWidth && clientHeight && videoWidth && videoHeight) {
+    const scale = Math.min(videoWidth / clientWidth, videoHeight / clientHeight);
+    const width = clientWidth * scale * 0.88;
+    const height = clientHeight * scale * 0.60;
+    const canvas = session.canvas;
+    const targetWidth = Math.round(Math.min(width, 1500));
+    const targetHeight = Math.round(height * targetWidth / width);
+    if (canvas.width !== targetWidth) canvas.width = targetWidth;
+    if (canvas.height !== targetHeight) canvas.height = targetHeight;
+    try {
+      canvas.getContext('2d', {willReadFrequently:true}).drawImage(preview,
+        (videoWidth-width)/2, (videoHeight-height)/2, width, height, 0, 0, canvas.width, canvas.height);
+      const code = await readPhoto(canvas, 14);
+      if (activeScan !== session) return;
+      // Require two matching readings before submitting a barcode.
+      const now = performance.now();
+      if (code && code === session.previous && now - session.lastRead < 600) {
+        stopCamera();
+        lookupScan(code);
+        return;
+      }
+      if (code) {
+        session.previous = code;
+        session.lastRead = now;
+      }
+      if (!session.hinted && now - session.started > 3000) {
+        session.hinted = true;
+        setText(scanHint, 'Move closer, keep the full barcode visible and tilt the bottle to reduce glare.');
+      }
+    } catch {
+      stopCamera();
+      setText(message, cameraError);
+      return;
+    }
+  }
+  if (activeScan === session) session.timer = setTimeout(() => scanFrame(session), 55);
+}
+
+async function startCamera() {
+  if (activeScan) return;
+  if (!navigator.mediaDevices?.getUserMedia || !camera.showModal) {
+    setText(message, cameraError);
+    message.scrollIntoView({block:'center'});
+    return;
+  }
+  const session = {canvas:document.createElement('canvas')};
+  activeScan = session;
+  camera.showModal();
+  setText(scanHint, 'Allow camera access to start scanning.');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}
+    });
+    // Permission may arrive after the user has closed the scanner.
+    if (session !== activeScan) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    session.stream = stream;
+    stream.getVideoTracks()[0].onended = () => {
+      if (activeScan === session) stopCamera();
+    };
+    preview.srcObject = stream;
+    await preview.play();
+    session.started = performance.now();
+    if (session !== activeScan) return;
+    setText(scanHint, 'Keep the entire barcode in the frame with the bars vertical. Hold steady for automatic search. Camera images stay on your device.');
+    scanFrame(session);
+  } catch (error) {
+    if (session !== activeScan) return;
+    stopCamera();
+    setText(message, error.name === 'NotAllowedError'
+      ? 'Allow camera access in your browser settings, or upload a photo.' : cameraError);
+    message.scrollIntoView({block:'center'});
+  }
+}
+
+
+select('#take').onclick = startCamera;
+select('#stopScan').onclick = stopCamera;
+camera.oncancel = stopCamera;
+camera.onclose = () => { if (!camera.open && activeScan) stopCamera(); };
+select('#photoInstead').onclick = () => {
+  stopCamera();
+  select('#file').click();
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCamera(); });
+window.addEventListener('pagehide', stopCamera);
+
+select('label').onkeydown = event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    select('#file').click();
+  }
+};
+{
+  const input = select('#file');
+  input.onchange = () => {
+    if (input.files.length) scan(input.files[0]);
+    input.value = '';
+  };
+}
+select('#shelf').onclick = showSaved;
+select('#sample').onclick = event => {
+  event.preventDefault();
+  showLabel({
+    id:'demo', demo:true, brandName:'Sample brand', fullName:'Daily Minerals',
+    servingSizes:[{minQuantity:2, unit:'tablets'}],
+    ingredientRows:[
+      {name:'Calcium', quantity:[{quantity:500, unit:'mg', dailyValueTargetGroup:[{percent:38}]}]},
+      {name:'Mineral blend', category:'blend', quantity:[{quantity:120, unit:'mg'}],
+        nestedRows:[{name:'Magnesium citrate'}, {name:'Zinc citrate'}]}
+    ],
+    otheringredients:{ingredients:[{name:'Cellulose'}, {name:'Silica'}]}
+  });
+};
+select('#year').textContent = new Date().getFullYear();
+cleanSavedLabels();
+updateCount();
+
+// Decorative barcode on the bottle.
+const bottleBits = '101' + [...'074312'].map(d => left[d]).join('') +
+  '01010' + [...'021008'].map(d => right[d]).join('') + '101';
+for (const [index, bit] of [...bottleBits].entries()) {
+  if (bit === '0') continue;
+  const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  for (const [key, value] of Object.entries({x:83+index, y:119, width:1, height:59})) {
+    bar.setAttribute(key, value);
+  }
+  select('#bars').append(bar);
+}
+</script>
+</html>
