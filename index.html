@@ -124,6 +124,15 @@ article a { display:inline-block; margin-top:12px }
 .review input[type=checkbox] {width:20px;height:20px;vertical-align:middle;margin-right:10px}
 .review button:disabled {opacity:.45;cursor:default}
 .readText {white-space:pre-wrap;overflow-wrap:anywhere}
+.region {margin-top:20px;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+.region summary {padding:16px 0;display:block;cursor:pointer}
+.region summary::before {content:"＋";float:right}
+.region[open]>summary::before,.region details[open]>summary::before {content:"−"}
+.region button {display:block;width:100%;margin:10px 0}
+.region a {display:block;padding:6px 0}
+.region details {border-bottom:1px solid var(--rule)}
+.region h3 {border-top:1px solid var(--rule);padding-top:16px}
+.region .bo {font-size:16px}
 </style>
 <header>
 <div class="brand">
@@ -581,6 +590,7 @@ async function scan(file) {
   } catch {
     // Give the same recovery options for unreadable or unsupported images.
   }
+  if (id === requestId) main.append(select("#factsTools"));
   if (id === requestId) setText(message, 'Try a brighter, straight-on photo or scan again.');
 }
 
@@ -815,6 +825,7 @@ function showLabel(label, scanNotice = '') {
   const button = add(page, 'button');
   const notice = add(page, 'p');
   notice.setAttribute('role', 'status');
+  if (!label.demo) regionalChecks(page,label.fullName,String(label.upcSku || '').replace(/\D/g,''));
   const summary = add(page, 'div');
   function refresh() {
     summary.replaceChildren();
@@ -847,6 +858,178 @@ function showLabel(label, scanNotice = '') {
     }
   };
   refresh();
+}
+
+// Regional checks are optional. They never modify a saved label.
+const frenchRegister = 'https://tabular-api.data.gouv.fr/api/resources/f14dbbfa-e8fa-4037-b9af-81b9bf14caf5/data/';
+const frenchSource = 'https://www.data.gouv.fr/datasets/declarations-de-complements-alimentaires';
+const nepalReports = [
+  ['2082/02 BS','https://www.dftqc.gov.np/noticefiles/Production-registration-Report-2082-jestha-1753096449.pdf'],
+  ['2081/10 BS','https://www.dftqc.gov.np/noticefiles/05-1742811098.pdf']
+];
+
+function reference(parent,name,url) {
+  const link = add(parent,'a',name + ' ↗',true);
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+async function publicRecord(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(),18000);
+  try {
+    const response = await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+    if (!response.ok) throw Error('Source unavailable');
+    return url.startsWith(frenchRegister) ? await response.json() : await response.arrayBuffer();
+  } finally { clearTimeout(timer); }
+}
+
+function normalizedName(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+
+function frenchItems(value) {
+  if (typeof value === 'string' && value.startsWith('[')) {
+    try { value = JSON.parse(value); } catch { return value; }
+  }
+  return (Array.isArray(value) ? value : [value]).map(item =>
+    typeof item === 'string' ? item : item?.nom || item?.name).filter(Boolean);
+}
+
+async function checkFrance(output,name,page=1) {
+  output.replaceChildren();
+  const status = benefitText(output,'p','Checking Compl’Alim…','Compl’Alim ནང་འཚོལ་བཞིན་ཡོད།');
+  const params = new URLSearchParams({nom_commercial__contains:name,page_size:10,page});
+  try {
+    const result = await publicRecord(frenchRegister + '?' + params);
+    if (!Array.isArray(result.data)) throw Error();
+    status.remove();
+    const rows = result.data.filter(row =>
+      normalizedName(row.nom_commercial).includes(normalizedName(name)) &&
+      !row.date_retrait && !/retir|refus|rejet|opposition|suspend|attente/i.test(row.decision || ''));
+    if (!rows.length) benefitText(output,'p','No matching declaration shown on this page. Withdrawals are excluded.','ཤོག་ངོས་འདིར་མཐུན་པའི་ཐོ་མེད། ཕྱིར་འཐེན་བྱས་པ་ཚུད་མེད།');
+    for (const row of rows) {
+      const item = add(output,'details');
+      add(item,'summary',[row.nom_commercial,row.marque,row.forme_galenique].filter(Boolean).join(' · '),true);
+      add(item,'p',[row.decision,row.date_decision,'Compl’Alim #' + row.id].filter(Boolean).join(' · '),true);
+      const ingredients = ['plantes','nutriments','substances','micro_organismes','autres_ingredients_actifs','ingredients_inactifs','additifs']
+        .flatMap(key=>frenchItems(row[key]));
+      add(item,'p',[...new Set(ingredients)].join(', ') || missing,true);
+    }
+    if (result.links?.next) {
+      benefitText(output,'button','Next page','ཤོག་ངོས་རྗེས་མ།').onclick = () => checkFrance(output,name,page+1);
+    }
+  } catch {
+    status.remove();
+    benefitText(output,'p','Registry unavailable. Try the source link.','ཐོ་གཞུང་འབྲེལ་མ་ཐུབ། ཁུངས་ཀྱི་འབྲེལ་ཐག་གཟིགས།');
+  }
+}
+
+// Inspect text locally instead of republishing a registration list.
+function nepalMatches(text,name) {
+  const term = ' ' + normalizedName(name) + ' ';
+  return text.replace(/\s+/g,' ').split(/(?=\b\d{9,12}\b)/)
+    .filter(row => /^\d{9,12}\b/.test(row) && (' ' + normalizedName(row) + ' ').includes(term))
+    .map(row => row.trim().slice(0,210));
+}
+
+async function readNepalReport(bytes,name) {
+  const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+  const pdf = await import(base + 'pdf.min.mjs');
+  pdf.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+  const task = pdf.getDocument({data:new Uint8Array(bytes),isEvalSupported:false});
+  const matches = [];
+  try {
+    const report = await task.promise;
+    if (report.numPages > 150) throw Error();
+    let searchable = false;
+    for (let number=1;number<=report.numPages;number++) {
+      const page = await report.getPage(number);
+      const content = await page.getTextContent();
+      const text = content.items.map(item=>item.str).join(' ');
+      if (/\b\d{9,12}\b/.test(text)) searchable = true;
+      for (const row of nepalMatches(text,name)) matches.push('p. ' + number + ' · ' + row);
+      page.cleanup();
+    }
+    if (!searchable) throw Error();
+    return matches;
+  } finally { await task.destroy(); }
+}
+
+async function checkNepal(output,name,reports) {
+  output.replaceChildren();
+  for (const [title,source] of reports) {
+    const item = add(output,'div');
+    add(item,'b',title,true);
+    const wait = add(item,'p','…',true);
+    try {
+      const bytes = typeof source === 'string' ? await publicRecord(source) : await source.arrayBuffer();
+      const rows = await readNepalReport(bytes,name);
+      if (!rows.length) benefitText(item,'p','No matching text in this report.','སྙན་ཐོ་འདིར་མཐུན་པའི་ཡི་གེ་མ་རྙེད།');
+      for (const row of rows.slice(0,20)) add(item,'p',row,true);
+      if (rows.length>20) add(item,'small','20 / '+rows.length,true);
+    } catch {
+      benefitText(item,'p','Could not read this report. Open the PDF or choose a downloaded text PDF.','སྙན་ཐོ་ཀློག་མ་ཐུབ། PDF ཁ་ཕྱེ་རོགས། ཡང་ན་ཕབ་ལེན་བྱས་པའི་ PDF འདེམས།');
+    } finally { wait.remove(); }
+  }
+}
+
+function regionalChecks(parent,product,barcode) {
+  const name = String(product || '').trim();
+  const usable = normalizedName(name).length >= 3 && !/^(supplement facts|unnamed product)$/i.test(name);
+  const box = add(parent,'details');
+  box.className = 'region';
+  benefitText(box,'summary','International records','རྒྱལ་སྤྱིའི་ཐོ་གཞུང་།');
+  benefitText(box,'p','Compare possible matches with your bottle. These checks do not change saved ingredients.','མཐུན་སྲིད་པའི་ཐོ་དམ་བི་དང་བསྡུར་རོགས། ཉར་ཟིན་པའི་གྲུབ་ཆ་འགྱུར་མི་སྲིད།');
+  if (usable) add(box,'b',name,true);
+  else benefitText(box,'p','For name checks, scan the ingredients and confirm the product name before saving.','མིང་འཚོལ་བར་གྲུབ་ཆ་བཤེར་ནས་མ་ཉར་གོང་ཐོན་རྫས་ཀྱི་མིང་གཏན་འཁེལ་གནང་།');
+  benefitText(box,'h3','France · Compl’Alim','ཧྥ་རན་སི།');
+  if (usable) {
+    benefitText(box,'p','This check sends the product name to data.gouv.fr. Results are in French.','ཐོན་རྫས་ཀྱི་མིང་ data.gouv.fr ལ་གཏོང་གི་ཡོད། ལན་ཧྥ་རན་སིའི་ཡི་གེར་ཡོད།');
+    const button = benefitText(box,'button','Check French records','ཧྥ་རན་སིའི་ཐོ་གཞུང་བཤེར།');
+    const output = add(box,'div');
+    output.setAttribute('aria-live','polite');
+    button.onclick = () => checkFrance(output,name);
+  }
+  reference(box,'Ministère de l’Agriculture · Compl’Alim · Licence Ouverte 2.0',frenchSource);
+  benefitText(box,'h3','Nepal · DFTQC','བལ་ཡུལ།');
+  benefitText(box,'p','Two historical reports only. A text match does not confirm current registration. PDF.js loads from jsDelivr and checks PDFs on this device.','སྔོན་གྱི་སྙན་ཐོ་གཉིས་ཁོ་ན་ཡིན། ད་ལྟའི་ཐོ་འགོད་གཏན་འཁེལ་མི་ཐུབ། PDF འཕྲུལ་ཆས་འདིར་བཤེར་གྱི་ཡོད།');
+  for (const [date,url] of nepalReports) reference(box,'DFTQC · '+date+' · PDF',url);
+  if (usable) {
+    const check = benefitText(box,'button','Check both reports','སྙན་ཐོ་གཉིས་ཀ་བཤེར།');
+    const choose = benefitText(box,'button','Check another DFTQC PDF','DFTQC ཡི་ PDF གཞན་བཤེར།');
+    const input = add(box,'input');
+    input.type='file'; input.accept='application/pdf'; input.hidden=true;
+    const output = add(box,'div');
+    output.setAttribute('aria-live','polite');
+    async function run(reports) {
+      choose.disabled = check.disabled = true;
+      try { await checkNepal(output,name,reports); }
+      finally { choose.disabled = check.disabled = false; }
+    }
+    check.onclick = () => run(nepalReports);
+    choose.onclick = () => input.click();
+    input.onchange = () => {
+      const file = input.files[0];
+      input.value = '';
+      if (file) run([[file.name,file]]);
+    };
+  }
+  benefitText(box,'h3','India · GS1 & FSSAI','རྒྱ་གར།');
+  if (barcode) {
+    add(box,'p',barcode,true);
+    const copy = benefitText(box,'button','Copy barcode','ཐིག་རྟགས་འདྲ་བཤུས་ལེན།');
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(barcode); copy.textContent='Copied · འདྲ་བཤུས་བླངས་ཟིན།'; }
+      catch { copy.textContent='Select the digits above · སྟེང་གི་ཨང་གྲངས་འདེམས།'; }
+    };
+  }
+  benefitText(box,'p','Scan or paste the barcode at GS1. FSSAI’s FBO Search checks the business licence.','GS1 ནང་ཐིག་རྟགས་བཤེར་རམ་སྦྱར་རོགས། FSSAI ནང་ཚོང་ལས་ཆོག་མཆན་བཤེར་ཐུབ།');
+  reference(box,'GS1 India · Smart Consumer','https://smartconsumer.org.in/');
+  reference(box,'FSSAI · FoSCoS','https://foscos.fssai.gov.in/');
 }
 
 // Free directory lookups supply identity, never a substitute NIH facts panel.
@@ -917,6 +1100,7 @@ async function fallback(code, token, unavailable = false) {
     showBarcodeHelp(code);
     if (upc === '031604030490') hint = {name:'CholestOff Plus',brand:'Nature Made'};
   }
+  regionalChecks(add(main,'article'),hint?.name,upc);
   if (unavailable) setText(message, 'NIH unavailable. Check the source below.');
   if (hint?.index != null && !failed.length && !unavailable) return;
   const options = add(main, 'article');
