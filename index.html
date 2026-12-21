@@ -133,6 +133,20 @@ article a { display:inline-block; margin-top:12px }
 .region details {border-bottom:1px solid var(--rule)}
 .region h3 {border-top:1px solid var(--rule);padding-top:16px}
 .region .bo {font-size:16px}
+
+.category {margin:16px 0}
+.category label {display:block;background:none;color:inherit;padding:0 0 6px}
+.category select {width:100%;padding:11px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);color:inherit;font:inherit}
+.herbs {padding:0 2px 14px;overflow-wrap:anywhere}
+.menu .herbs {padding:0 20px 18px}
+.herbs summary {padding:14px 0;display:block}
+.herbs summary::before {content:"＋";float:right}
+.herbs details[open]>summary::before {content:"−"}
+.herbs details {border-top:1px solid var(--rule)}
+.herbs b,.herbs a {display:block;margin-top:12px}
+.menu .herbs a {padding:4px 0;text-decoration:underline}
+.herbs .bo {font-size:16px}
+.readText,.review textarea {line-height:1.85}
 </style>
 <header>
 <div class="brand">
@@ -197,13 +211,14 @@ article a { display:inline-block; margin-top:12px }
 <div class="menu factsActions" id="factsTools">
 <button id="takeFacts">Scan ingredients<span class="bo" lang="bo">གྲུབ་ཆ་བཤེར།</span></button>
 <button id="pickFacts">Use label photo<span class="bo" lang="bo">ཤོག་བྱང་གི་པར་འདེམས།</span></button>
-<p>Photograph the Supplement Facts panel. English text only. Review before saving.<span class="bo" lang="bo">གྲུབ་ཆའི་ཐོ་གཞུང་གི་པར་ལེན་རོགས། དབྱིན་ཡིག་ཁོ་ན་ཀློག་ཐུབ། མ་ཉར་གོང་ལ་ཞིབ་བཤེར་གནང་རོགས།</span></p>
+<p>Scan Tibetan and English together. Check every line before saving.<span class="bo" lang="bo">བོད་ཡིག་དང་དབྱིན་ཡིག་མཉམ་དུ་བཤེར་ཐུབ། མ་ཉར་གོང་ལ་ཞིབ་བཤེར་གནང་རོགས།</span></p>
 </div>
 <div class="menu">
 <a href="#" id="sample"><span class="tile"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H5V3h1m8 0v6h5M9 13h6m-6 4h4"/></svg></span><span data-ui>Try a sample label</span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+<details><summary><span class="tile" aria-hidden="true">✧</span><span>Tibetan herb guide<span lang="bo" class="bo">བོད་ཀྱི་རྩི་སྨན་ལམ་སྟོན།</span></span></summary><div id="guideBody"></div></details>
 <details><summary><span class="tile"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5Z M8 12l3 3 5-6"/></svg></span><span>How it works & privacy<span class="bo" lang="bo">བེད་སྤྱོད་བྱ་ཚུལ་དང་གསང་བ་སྲུང་སྐྱོང་།</span></span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
 <div class="explain">
-<p>Text recognition downloads Tesseract.js and English language data from jsDelivr. The photo is processed on this device. Only reviewed text and label details are saved.<span class="bo" lang="bo">ཡི་གེ་ཀློག་བྱེད་ཕབ་ལེན་བྱས་ནས་འཕྲུལ་ཆས་འདིར་པར་ཀློག་གི་ཡོད། ཞིབ་བཤེར་བྱས་པའི་ཡི་གེ་དང་ཤོག་བྱང་གི་གནས་ཚུལ་ཁོ་ན་ཉར་གྱི་ཡོད།</span></p>
+<p>Text recognition downloads Tesseract.js and Tibetan and English language data from jsDelivr. The photo is processed on this device. Only reviewed text and label details are saved.<span class="bo" lang="bo">ཡི་གེ་ཀློག་བྱེད་ཕབ་ལེན་བྱས་ནས་འཕྲུལ་ཆས་འདིར་པར་ཀློག་གི་ཡོད། ཞིབ་བཤེར་བྱས་པའི་ཡི་གེ་དང་ཤོག་བྱང་གི་གནས་ཚུལ་ཁོ་ན་ཉར་གྱི་ཡོད།</span></p>
 <p data-ui>Keep the entire barcode in the frame with the bars vertical. Hold steady for automatic search. Camera images stay on your device.</p>
 <p><span data-ui>Scanned barcodes go to NIH.</span>
 </p>
@@ -242,7 +257,7 @@ const message = select('#status');
 const list = value => Array.isArray(value) ? value.filter(item => item != null) : [];
 const missing = 'Not provided in this record';
 const translations = {
-  'Reading English label…':'དབྱིན་ཡིག་ཤོག་བྱང་ཀློག་བཞིན་ཡོད།',
+  'Reading Tibetan and English…':'བོད་ཡིག་དང་དབྱིན་ཡིག་ཀློག་བཞིན་ཡོད།',
   'Review label':'ཤོག་བྱང་ཞིབ་བཤེར་གནང་།',
   'Product name':'ཐོན་རྫས་ཀྱི་མིང་།',
   'Label text':'ཤོག་བྱང་གི་ཡི་གེ།',
@@ -799,6 +814,112 @@ function updateCount() {
   setText(select('#savedCount'), 'Saved (' + Object.keys(saved).length + ')');
 }
 
+// These are user-selected categories, independent of script and regulatory status.
+const categories = {
+  dietary:['Dietary supplement','འཚོ་བཅུད་ཁ་གསབ།'],
+  herbal:['Herbal supplement','རྩི་ཤིང་གི་ཁ་གསབ།'],
+  tibetan:['Tibetan medicine','བོད་སྨན།']
+};
+
+function categoryPicker(parent,initial='',changed) {
+  const field = add(parent,'div');
+  field.className = 'category';
+  const title = benefitText(field,'label','My category','ངའི་རིགས་དབྱེ།');
+  const picker = add(field,'select');
+  picker.id = title.htmlFor = 'labelCategory';
+  add(picker,'option','Choose a category · རིགས་འདེམས།',true).value = '';
+  for (const [key,pair] of Object.entries(categories)) {
+    add(picker,'option',pair.join(' · '),true).value = key;
+  }
+  picker.value = Object.hasOwn(categories,initial) ? initial : '';
+  picker.onchange = () => changed(picker.value);
+  return picker;
+}
+
+const herbGuide = [
+  {
+    name:'Chebulic myrobalan',bo:'ཨ་རུ་ར',latin:'Terminalia chebula',
+    pattern:/\b(?:haritaki|chebulic myrobalan|terminalia chebula)\b|ཨ་རུ་ར/i,
+    tradition:['Tibetan medical texts describe digestive uses.','བོད་སྨན་གཞུང་དུ་ཟས་འཇུ་བར་སྤྱོད་ཚུལ་བཀོད་ཡོད།'],
+    research:['The cited study compares historical texts. It did not test this product in people.','ཞིབ་འཇུག་འདིས་གཞུང་རྙིང་བསྡུར་བ་ལས་ཐོན་རྫས་འདི་མི་ལ་ཚོད་ལྟ་བྱས་མེད།'],
+    caution:['This guide has no interaction assessment for this herb.','རྩི་སྨན་འདི་སྨན་གཞན་དང་མཉམ་དུ་བསྟེན་ཆོག་མིན་འདིར་བརྟག་མེད།'],
+    source:'https://doi.org/10.3389/fphar.2025.1595646'
+  },
+  {
+    name:'Licorice',bo:'ཤིང་མངར',latin:'Glycyrrhiza glabra / G. uralensis',
+    pattern:/\b(?:licorice|liquorice|glycyrrhiza (?:glabra|uralensis))\b|ཤིང་མངར/i,
+    tradition:['Historically used for coughs. The name can refer to different species.','སྔར་གློ་ལུ་བར་སྤྱད་མྱོང་། མིང་འདིས་སྐྱེ་དངོས་རིགས་མི་འདྲ་བ་མཚོན་སྲིད།'],
+    research:['Reliable evidence for treating a health condition is limited.','ནད་བཅོས་ནུས་པའི་ཁུངས་ལྡན་དཔང་རྟགས་ཉུང་།'],
+    caution:['Interactions with corticosteroids have been reported. Glycyrrhizin can cause serious heart rhythm problems.','ཀོར་ཊི་ཀོ་སི་ཊེ་རོཡཌ་དང་མཉམ་དུ་བསྟེན་སྐབས་ཕན་ཚུན་ཤུགས་རྐྱེན་ཐེབས་མྱོང་། Glycyrrhizin གྱིས་སྙིང་གི་འཕར་ཚད་ལ་གནོད་སྲིད།'],
+    source:'https://www.nccih.nih.gov/health/licorice-root'
+  },
+  {
+    name:'Turmeric',bo:'གཡུང་བ',latin:'Curcuma longa',
+    pattern:/\b(?:turmeric|curcuma longa)\b|གཡུང་བ/i,
+    tradition:['Used in several traditions for indigestion.','ལུགས་སྲོལ་ཁ་ཤས་སུ་ཟས་མི་འཇུ་བར་སྤྱོད།'],
+    research:['Studies have not established a clear health benefit.','ཕན་ནུས་གསལ་པོ་ཞིག་ཞིབ་འཇུག་གིས་གཏན་འཁེལ་བྱས་མེད།'],
+    caution:['Some curcumin formulations designed for increased absorption have been linked to liver injury.','Curcumin འཇིབ་ལེན་ཆེ་རུ་བཏང་བའི་སྦྱོར་རྟ་ཁ་ཤས་ཀྱིས་མཆིན་པར་གནོད་སྲིད།'],
+    source:'https://www.nccih.nih.gov/health/turmeric'
+  },
+  {
+    name:'Ginger',bo:'སྒ་སྐྱ',latin:'Zingiber officinale',
+    pattern:/\b(?:ginger|zingiber officinale)\b|སྒ་སྐྱ/i,
+    tradition:['Historically used for digestive discomfort.','སྔར་ཕོ་བ་མི་བདེ་བར་སྤྱད་མྱོང་།'],
+    research:['Some studies suggest relief of pregnancy-related nausea. This does not establish benefit for a blend.','ཞིབ་འཇུག་ཁ་ཤས་ལྟར་མངལ་ཆགས་དུས་སྐྱུག་མེར་ལངས་པ་ཉུང་དུ་འགྲོ་སྲིད། སྦྱོར་སྨན་གྱི་ཕན་ནུས་གཏན་འཁེལ་མི་ཐུབ།'],
+    caution:['Ginger may cause heartburn or stomach discomfort.','བྲང་ཚ་བའམ་ཕོ་བ་མི་བདེ་བ་འབྱུང་སྲིད།'],
+    source:'https://www.nccih.nih.gov/health/ginger'
+  }
+];
+
+function herbMatches(text) {
+  const normalized = text.normalize('NFC').replace(/་\s*|༌\s*/g,'་');
+  return herbGuide.filter(herb=>herb.pattern.test(normalized));
+}
+
+function renderHerbs(parent,label) {
+  const parts = [];
+  function collect(row) {
+    parts.push(ingredientName(row));
+    list(row.nestedRows).forEach(collect);
+  }
+  if (label) {
+    parts.push(label.fullName,label.photoText,label.brandName);
+    list(label.ingredientRows).forEach(collect);
+    const other = label.otheringredients ?? label.otherIngredients;
+    list(other?.ingredients ?? other).forEach(collect);
+    parts.push(typeof other === 'string' ? other : other?.text);
+  }
+  const text = parts.filter(Boolean).join(' ');
+  const herbs = label ? herbMatches(text) : herbGuide;
+  const menChik = /\bmen[ -]?chik\b/i.test(text);
+  const sorig = /\b(?:sorig|men[ -]?tsee[ -]?khang)\b/i.test(text);
+  if (label && !herbs.length && !menChik && !sorig && label.category !== 'tibetan' && !/[ཀ-ྼ]/.test(text)) return;
+  const block = add(parent,'div');
+  block.className = 'herbs';
+  if (label) benefitText(block,'h3','Possible name matches','མཐུན་སྲིད་པའི་མིང་།');
+  benefitText(block,'p','Check the original label. A name alone cannot confirm ingredients, identity or safety. This guide covers four herbs and only selected risks.','ཤོག་བྱང་ངོ་མར་གཟིགས། མིང་ཙམ་གྱིས་གྲུབ་ཆ་དང་ངོ་བོ། བདེ་འཇགས་བཅས་གཏན་འཁེལ་མི་ཐུབ། འདིར་རྩི་སྨན་བཞི་དང་ཉེན་ཁ་ཁ་ཤས་ལས་མེད།');
+  if (label && !herbs.length) benefitText(block,'p','No herb names matched this guide.','ལམ་སྟོན་འདིར་མཐུན་པའི་རྩི་སྨན་མིང་མ་རྙེད།');
+  if (menChik || sorig) {
+    add(block,'b',[sorig?'Sorig / Men-Tsee-Khang':'',menChik?'Men Chik':''].filter(Boolean).join(' · '),true);
+    reference(block,'Sorig.ee · '+(menChik?'Men Chik':'Sorig'),menChik?'https://www.sorig.ee/en/product/tibetan-herbal-formula-men-chik':'https://www.sorig.ee/en/tibetan-medicine/sorig');
+  }
+  for (const herb of herbs) {
+    const item = add(block,'details');
+    item.open = Boolean(label);
+    benefitText(item,'summary',herb.name,herb.bo);
+    add(item,'em',herb.latin,true);
+    for (const [key,en,bo] of [['tradition','Traditional use','སྲོལ་རྒྱུན་གྱི་བེད་སྤྱོད།'],['research','Research','ཞིབ་འཇུག'],['caution','Safety','བདེ་འཇགས།']]) {
+      benefitText(item,'b',en,bo);
+      benefitText(item,'p',...herb[key]);
+    }
+    reference(item,herb.source.includes('doi.org')?'Frontiers in Pharmacology':'NIH · NCCIH',herb.source);
+  }
+  if (herbs.length) {
+    reference(block,'Bhutan · Traditional Medicine Formulary','https://www.ftm.edu.bt/wp-content/uploads/docs/TM%20Resources/Formulary.pdf');
+    reference(block,'Kew · Medicinal Plant Names','https://mpns.science.kew.org/mpns-portal/');
+  }
+}
+
 function showLabel(label, scanNotice = '') {
   reset(label.demo ? 'Sample only • fictional product' : 'Label details');
   const page = add(main, 'article');
@@ -809,6 +930,21 @@ function showLabel(label, scanNotice = '') {
   else add(page, 'p', 'Barcode / ཐིག་རྟགས། ' + (label.upcSku || 'unavailable / བཀོད་མེད།') +
     (label.manual ? ' • Manual / རང་གིས་བཀོད།' : label.demo ? ' • Sample / དཔེ་མཚོན།' : ' • NIH #' + label.id), true);
   showDate(page, label);
+  const guide = add(page,'div');
+  if (!label.demo) {
+    categoryPicker(page,label.category,category=>{
+      label.category = category;
+      guide.replaceChildren();
+      renderHerbs(guide,label);
+      if (saved[label.id]) {
+        saved[label.id].category = category;
+        try { localStorage.labelLeaf = JSON.stringify(saved); }
+        catch { setText(message,'Storage unavailable. This change lasts only until you reload.'); }
+      }
+      refresh();
+    });
+    renderHerbs(guide,label);
+  }
   showFacts(page, label);
   if (label.photo) {
     add(page,'h3','Label text');
@@ -829,7 +965,7 @@ function showLabel(label, scanNotice = '') {
   const summary = add(page, 'div');
   function refresh() {
     summary.replaceChildren();
-    if (saved[label.id]) benefitReport(summary, [label]);
+    if (saved[label.id] && label.category !== "tibetan") benefitReport(summary, [label]);
     setText(button, saved[label.id] ? 'Remove from saved' : 'Save label');
     updateCount();
   }
@@ -1144,6 +1280,7 @@ function showCard(label, open) {
   add(card, 'b', label.fullName || 'Label ' + label.id, Boolean(label.fullName));
   add(card, 'p', [label.brandName, ...list(label.netContents).map(item => item.display), label.upcSku, label.photo ? 'Reviewed photo' : label.manual ? 'Manual / རང་གིས་བཀོད།' : label.demo ? 'Sample' : 'NIH #' + label.id]
     .filter(Boolean).join(' • '));
+  if (Object.hasOwn(categories,label.category)) benefitText(card,'p',...categories[label.category]);
   showDate(card, label);
   add(card, 'button', 'View ingredients').onclick = open;
 }
@@ -1151,7 +1288,7 @@ function showCard(label, open) {
 function showSaved() {
   const labels = Object.values(saved);
   reset(labels.length ? 'Saved labels' : 'Scan a barcode to save a matching NIH label automatically.');
-  const realLabels = labels.filter(label => !label.demo);
+  const realLabels = labels.filter(label => !label.demo && label.category !== 'tibetan');
 
   for (const label of labels) showCard(label, () => showLabel(label));
   if (realLabels.length) benefitReport(main, realLabels);
@@ -1195,6 +1332,7 @@ const recentScans = new Map();
 function showLatest(label) {
   // Only verified NIH matches reach this point, including repeat scans.
   const previous = Object.values(saved).find(item => packageKey(item) === packageKey(label));
+  if (previous?.category) label = {...label,category:previous.category};
   const next = uniqueLabels([...Object.values(saved), label]);
   if (!next[label.id]) return showLabel(previous, 'The newer label is already saved.');
   let notice = 'Saved automatically on this device.';
@@ -1373,7 +1511,7 @@ function loadReader() {
 }
 
 async function readFacts(file) {
-  const token = reset('Reading English label…');
+  const token = reset('Reading Tibetan and English…');
   let worker, timeout, cancel;
   const stopped = new Promise((_,reject) => {
     cancel = () => reject(Error('Reading stopped'));
@@ -1393,14 +1531,16 @@ async function readFacts(file) {
     if (!current()) return;
     await loadReader();
     if (!current()) return;
-    worker = await window.Tesseract.createWorker('eng',1,{
+    worker = await window.Tesseract.createWorker(['eng','bod'],1,{
       workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',
       corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',
-      langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+      langPath:'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@main',
+      gzip:false,
+      cachePath:'scanner-bilingual-1',
       errorHandler:cancel,
       logger(event) {
         if (current() && event.status === 'recognizing text') {
-          setText(message,'Reading English label…');
+          setText(message,'Reading Tibetan and English…');
           add(message,'small',' ' + Math.round(event.progress*100) + '%',true);
         }
       }
@@ -1413,7 +1553,7 @@ async function readFacts(file) {
   try {
     const text = await Promise.race([recognize(),stopped]);
     if (!current()) return;
-    if (!text || !/[a-z]{3}/i.test(text)) throw Error('Unreadable');
+    if (!text || !/[a-z]{3}|[ཀ-ཬ]/i.test(text)) throw Error('Unreadable');
     reviewFacts(canvas,text);
   } catch {
     if (!current()) return;
@@ -1432,7 +1572,10 @@ function photoLabel(name,text) {
     ingredientRows:[],servingSizes:[],otherIngredients:[]};
   let inOthers = false;
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
+    // Normalize Tibetan digits for the preview only. Preserve the original text.
+    const line = raw.trim().replace(/[༠-༩]/g,digit=>String(digit.charCodeAt(0)-0x0f20))
+      .replace(/^གྲུབ་ཆ་གཞན་དག[།་]?/,'Other ingredients ')
+      .replace(/^ཐེངས་གཅིག་གི་ཚད[།་]?/,'Serving size ');
     if (!line) continue;
     const other = line.match(/^other ingredients?\s*:?\s*(.*)/i);
     if (other) inOthers = true;
@@ -1446,8 +1589,12 @@ function photoLabel(name,text) {
     if (size) label.servingSizes.push({notes:size[1]});
     if (count) label.servingsPerContainer = count[1];
     if (size || count || /^(?:amount per|supplement facts|[*†])/i.test(line)) continue;
-    const row = line.match(/^([a-z].*?)\s+([<>]?)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(mcg|[µμ]g|mg|g|iu|ml)(?:\s+([<>]?)\s*([\d,.]+)\s*%)?\s*[*†‡]*$/i);
-    if (!row) continue;
+    const row = line.match(/^([a-zཀ-ཬ].*?)\s+([<>]?)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(mcg|[µμ]g|mg|g|iu|ml|མི་ལི་གྷ་རམ|གྷ་རམ)(?:\s+([<>]?)\s*([\d,.]+)\s*%)?\s*[*†‡]*$/i);
+    if (!row) {
+      const exact = herbGuide.find(herb=>herb.bo === line.replace(/[།་]+$/,''));
+      if (exact) label.ingredientRows.push({name:exact.bo,quantity:[]});
+      continue;
+    }
     const [,ingredient,operator,quantity,unit,dvOperator,percent] = row;
     const dailyValueTargetGroup = percent ? [{operator:dvOperator,percent}] : [];
     label.ingredientRows.push({name:ingredient,quantity:[{operator,quantity,unit,dailyValueTargetGroup}]});
@@ -1469,6 +1616,7 @@ function reviewFacts(canvas,text) {
   name.maxLength = 150;
   const first = text.split('\n')[0].trim();
   name.value = /^(supplement facts|serving|amount|nutrition facts)/i.test(first) ? '' : first.slice(0,150);
+  const category = categoryPicker(page,'',()=>refresh());
   const caption = add(page,'label','Label text');
   caption.htmlFor = 'reviewText';
   const editor = add(page,'textarea');
@@ -1487,7 +1635,10 @@ function reviewFacts(canvas,text) {
     consent.checked = false;
     save.disabled = true;
     details.replaceChildren();
-    showFacts(details,photoLabel(name.value,editor.value));
+    const previewLabel = photoLabel(name.value,editor.value);
+    previewLabel.category = category.value;
+    showFacts(details,previewLabel);
+    renderHerbs(details,previewLabel);
   }
   editor.oninput = name.oninput = refresh;
   consent.onchange = () => { save.disabled = !consent.checked || !editor.value.trim(); };
@@ -1495,6 +1646,7 @@ function reviewFacts(canvas,text) {
     if (!consent.checked || !editor.value.trim()) return;
     const label = photoLabel(name.value.trim() || 'Supplement Facts',editor.value.trim());
     const normalize = value => value.toLowerCase().replace(/\s+/g,' ').trim();
+    label.category = category.value;
     const existing = Object.values(saved).find(item => item.photo &&
       normalize(item.fullName) === normalize(label.fullName) &&
       normalize(item.photoText) === normalize(label.photoText));
@@ -1569,6 +1721,7 @@ select('#sample').onclick = event => {
     otheringredients:{ingredients:[{name:'Cellulose'}, {name:'Silica'}]}
   });
 };
+renderHerbs(select('#guideBody'));
 select('#year').textContent = new Date().getFullYear();
 cleanSavedLabels();
 updateCount();
