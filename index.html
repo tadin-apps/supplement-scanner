@@ -113,11 +113,15 @@ article a { display:inline-block; margin-top:12px }
  .actions label { background:#393b3e; color:#f5f6f7; box-shadow:none }
 }
 
-.factsActions {display:flex;gap:10px;padding:14px 18px;flex-wrap:wrap}
-.factsActions button {flex:1 1 125px;padding:12px 6px}
-.factsActions button:first-child {background:var(--ink);color:var(--paper)}
-.factsActions p {width:100%;margin:2px;text-align:center;font-size:14px}
-.factsActions .bo {font-size:15px}
+.scanHelp {text-align:center;font-size:14px;margin:16px auto 0;line-height:1.4}
+.scanHelp .bo {font-size:16px}
+#camera #captureLabel {background:white;color:#18181a;width:100%;margin-bottom:8px}
+#camera button:disabled {opacity:.55}
+#camera .guide {box-shadow:none;inset:20% 6%;border-color:#ffffffa8}
+#camera .viewfinder {background:#111}
+#camera #preview {object-fit:contain}
+#camera p {font-size:15px;margin:10px 0}
+#camera .bo {font-size:15px}
 .review canvas {display:block;width:100%;height:auto;margin:14px auto;border-radius:14px}
 .review textarea,.review input[type=text] {width:100%;padding:12px;border-radius:12px;background:var(--bg);color:var(--ink);line-height:1.55;font-family:inherit;font-size:16px;border:1px solid var(--rule)}
 .review label {display:block;background:none;color:inherit;padding:14px 0 6px;cursor:auto}
@@ -200,19 +204,13 @@ article a { display:inline-block; margin-top:12px }
 <path d="M57 229H382" stroke="#eef3f3" stroke-width="2"/>
 </svg>
 <div class="actions">
-<button id="take"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M7 8v8m3-8v8m4-8v8m3-8v8"/></svg><span>Scan barcode<span class="bo" lang="bo">ཐིག་རྟགས་བཤེར།</span></span></button>
+<button id="take"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M7 8v8m3-8v8m4-8v8m3-8v8"/></svg><span>Scan<span class="bo" lang="bo">བཤེར།</span></span></button>
 <label tabindex="0" role="button" for="file"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3ZM3 17l6-6 6 6m-2-2 4-4 4 4M16 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg><span data-ui>Upload photo</span></label>
 <input hidden type="file" id="file" accept="image/*">
 </div>
 </div>
 </section>
-<input hidden type="file" accept="image/*" capture="environment" id="factsCamera">
-<input hidden type="file" accept="image/*" id="factsPhoto">
-<div class="menu factsActions" id="factsTools">
-<button id="takeFacts">Scan ingredients<span class="bo" lang="bo">གྲུབ་ཆ་བཤེར།</span></button>
-<button id="pickFacts">Use label photo<span class="bo" lang="bo">ཤོག་བྱང་གི་པར་འདེམས།</span></button>
-<p>Scan Tibetan and English together. Check every line before saving.<span class="bo" lang="bo">བོད་ཡིག་དང་དབྱིན་ཡིག་མཉམ་དུ་བཤེར་ཐུབ། མ་ཉར་གོང་ལ་ཞིབ་བཤེར་གནང་རོགས།</span></p>
-</div>
+<p class="scanHelp">Scan or upload a barcode or ingredient label in English or Tibetan.<span class="bo" lang="bo">ཐིག་རྟགས་སམ་བོད་ཡིག་གམ་དབྱིན་ཡིག་གི་གྲུབ་ཆའི་ཤོག་བྱང་བཤེར་རམ་པར་འཇུག་རོགས།</span></p>
 <div class="menu">
 <a href="#" id="sample"><span class="tile"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H5V3h1m8 0v6h5M9 13h6m-6 4h4"/></svg></span><span data-ui>Try a sample label</span><svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
 <details><summary><span class="tile" aria-hidden="true">✧</span><span>Tibetan herb guide<span lang="bo" class="bo">བོད་ཀྱི་རྩི་སྨན་ལམ་སྟོན།</span></span></summary><div id="guideBody"></div></details>
@@ -239,6 +237,7 @@ article a { display:inline-block; margin-top:12px }
     <div class="guide" aria-hidden="true"></div>
   </div>
   <p id="scanHint" role="status"></p>
+  <button id="captureLabel" disabled>Read ingredients<span class="bo" lang="bo">གྲུབ་ཆ་ཀློག</span></button>
   <button data-ui id="photoInstead">Upload photo</button>
 </dialog>
 <p id=status role=status>
@@ -257,7 +256,9 @@ const message = select('#status');
 const list = value => Array.isArray(value) ? value.filter(item => item != null) : [];
 const missing = 'Not provided in this record';
 const translations = {
-  'Reading Tibetan and English…':'བོད་ཡིག་དང་དབྱིན་ཡིག་ཀློག་བཞིན་ཡོད།',
+  'Frame the label and tap Read ingredients.':'ཤོག་བྱང་པར་ཆས་ནང་སྟོན་ནས་གྲུབ་ཆ་ཀློག་ལ་སྣུན།',
+  'Barcodes scan automatically. For ingredients, frame the label and tap Read ingredients.':'ཐིག་རྟགས་རང་འགུལ་གྱིས་བཤེར། གྲུབ་ཆའི་ཤོག་བྱང་པར་ཆས་ནང་སྟོན་ནས་གྲུབ་ཆ་ཀློག་ལ་སྣུན།',
+  'Reading label…':'ཤོག་བྱང་ཀློག་བཞིན་ཡོད།',
   'Review label':'ཤོག་བྱང་ཞིབ་བཤེར་གནང་།',
   'Product name':'ཐོན་རྫས་ཀྱི་མིང་།',
   'Label text':'ཤོག་བྱང་གི་ཡི་གེ།',
@@ -415,7 +416,6 @@ function add(parent, tag, text = '', original = false) {
 
 function reset(text) {
   cancelReading();
-  if (select('#factsTools').parentNode && select('#factsTools').parentNode !== select('#home')) select('.menu:not(.factsActions)').before(select('#factsTools'));
   select('#home').hidden = true;
   select('#back').hidden = false;
   if (window.scrollTo) window.scrollTo(0, 0);
@@ -600,13 +600,19 @@ async function scan(file) {
     const code = await readPhoto(canvas);
     if (id !== requestId) return;
     if (code) {
-      return lookupScan(code);
+      const pending = lookupScan(code);
+      const lookupId = requestId;
+      await pending;
+      if (lookupId === requestId) {
+        const retry = benefitText(main,'button','Read text from this photo','པར་འདིའི་ཡི་གེ་ཀློག');
+        retry.onclick = () => readFacts(file);
+      }
+      return;
     }
   } catch {
-    // Give the same recovery options for unreadable or unsupported images.
+    // A barcode decoding failure still allows text recognition.
   }
-  if (id === requestId) main.append(select("#factsTools"));
-  if (id === requestId) setText(message, 'Try a brighter, straight-on photo or scan again.');
+  if (id === requestId) return readFacts(file);
 }
 
 function servingText(size) {
@@ -1210,7 +1216,6 @@ async function directoryProduct(index, code) {
 }
 
 async function fallback(code, token, unavailable = false) {
-  main.append(select('#factsTools'));
   const upc = code.replace(/^0(?=\d{12}$)/, '');
   const cached = directoryCache.get(upc);
   let hint = cached?.expires > Date.now() ? cached.hint : null;
@@ -1237,6 +1242,8 @@ async function fallback(code, token, unavailable = false) {
     if (upc === '031604030490') hint = {name:'CholestOff Plus',brand:'Nature Made'};
   }
   regionalChecks(add(main,'article'),hint?.name,upc);
+  const capture = benefitText(main,'button','Read ingredients with camera','པར་ཆས་ཀྱིས་གྲུབ་ཆ་ཀློག');
+  capture.onclick = () => startCamera(true);
   if (unavailable) setText(message, 'NIH unavailable. Check the source below.');
   if (hint?.index != null && !failed.length && !unavailable) return;
   const options = add(main, 'article');
@@ -1399,7 +1406,9 @@ const scanHint = select('#scanHint');
 const cameraError = 'Camera unavailable. Try an HTTPS page or upload a photo.';
 let activeScan = null;
 
+const captureLabel = select('#captureLabel');
 function stopCamera() {
+  captureLabel.disabled = true;
   const session = activeScan;
   activeScan = null;
   if (session) {
@@ -1415,9 +1424,9 @@ async function scanFrame(session) {
   if (activeScan !== session) return;
   const {videoWidth, videoHeight, clientWidth, clientHeight} = preview;
   if (preview.readyState >= 2 && clientWidth && clientHeight && videoWidth && videoHeight) {
-    const scale = Math.min(videoWidth / clientWidth, videoHeight / clientHeight);
-    const width = clientWidth * scale * 0.88;
-    const height = clientHeight * scale * 0.60;
+    const scale = Math.max(videoWidth / clientWidth, videoHeight / clientHeight);
+    const width = Math.min(videoWidth,clientWidth * scale * 0.88);
+    const height = Math.min(videoHeight,clientHeight * scale * 0.60);
     const canvas = session.canvas;
     const targetWidth = Math.round(Math.min(width, 1500));
     const targetHeight = Math.round(height * targetWidth / width);
@@ -1441,7 +1450,7 @@ async function scanFrame(session) {
       }
       if (!session.hinted && now - session.started > 3000) {
         session.hinted = true;
-        setText(scanHint, 'Move closer, keep the full barcode visible and tilt the bottle to reduce glare.');
+        setText(scanHint,'Barcodes scan automatically. For ingredients, frame the label and tap Read ingredients.');
       }
     } catch {
       stopCamera();
@@ -1452,7 +1461,7 @@ async function scanFrame(session) {
   if (activeScan === session) session.timer = setTimeout(() => scanFrame(session), 55);
 }
 
-async function startCamera() {
+async function startCamera(labelOnly = false) {
   if (activeScan) return;
   if (!navigator.mediaDevices?.getUserMedia || !camera.showModal) {
     setText(message, cameraError);
@@ -1480,8 +1489,11 @@ async function startCamera() {
     await preview.play();
     session.started = performance.now();
     if (session !== activeScan) return;
-    setText(scanHint, 'Keep the entire barcode in the frame with the bars vertical. Hold steady for automatic search. Camera images stay on your device.');
-    scanFrame(session);
+    captureLabel.disabled = false;
+    setText(scanHint,'Barcodes scan automatically. For ingredients, frame the label and tap Read ingredients.');
+    if (labelOnly === true) {
+      setText(scanHint, "Frame the label and tap Read ingredients.");
+    } else scanFrame(session);
   } catch (error) {
     if (session !== activeScan) return;
     stopCamera();
@@ -1511,7 +1523,7 @@ function loadReader() {
 }
 
 async function readFacts(file) {
-  const token = reset('Reading Tibetan and English…');
+  const token = reset('Reading label…');
   let worker, timeout, cancel;
   const stopped = new Promise((_,reject) => {
     cancel = () => reject(Error('Reading stopped'));
@@ -1540,7 +1552,7 @@ async function readFacts(file) {
       errorHandler:cancel,
       logger(event) {
         if (current() && event.status === 'recognizing text') {
-          setText(message,'Reading Tibetan and English…');
+          setText(message,'Reading label…');
           add(message,'small',' ' + Math.round(event.progress*100) + '%',true);
         }
       }
@@ -1558,7 +1570,6 @@ async function readFacts(file) {
   } catch {
     if (!current()) return;
     setText(message,'Could not read the photo. Check your connection and try a clear, straight-on picture.');
-    main.append(select('#factsTools'));
   } finally {
     clearTimeout(timeout);
     worker?.terminate();
@@ -1661,18 +1672,24 @@ function reviewFacts(canvas,text) {
   refresh();
 }
 
-for (const [button,input] of [['#takeFacts','#factsCamera'],['#pickFacts','#factsPhoto']]) {
-  const picker = select(input);
-  select(button).onclick = () => picker.click();
-  picker.onchange = () => {
-    const file = picker.files[0];
-    picker.value = '';
-    if (file) readFacts(file);
-  };
-}
+// Capture the full camera image before releasing the stream.
+captureLabel.onclick = () => {
+  if (!activeScan || !preview.videoWidth || !preview.videoHeight) return;
+  const frame = document.createElement('canvas');
+  frame.width = preview.videoWidth;
+  frame.height = preview.videoHeight;
+  try {
+    frame.getContext('2d').drawImage(preview,0,0);
+  } catch {
+    setText(scanHint,'Try a brighter, straight-on photo or scan again.');
+    return;
+  }
+  stopCamera();
+  return readFacts(frame);
+};
 window.addEventListener('pagehide',cancelReading);
 
-select('#take').onclick = startCamera;
+select('#take').onclick = () => startCamera();
 select('#stopScan').onclick = stopCamera;
 camera.oncancel = stopCamera;
 camera.onclose = () => { if (!camera.open && activeScan) stopCamera(); };
@@ -1698,7 +1715,6 @@ select('label').onkeydown = event => {
 }
 select('#back').onclick = () => {
   cancelReading();
-  select('.menu:not(.factsActions)').before(select('#factsTools'));
   requestId++;
   main.replaceChildren();
   message.replaceChildren();
